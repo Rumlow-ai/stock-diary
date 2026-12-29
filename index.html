@@ -941,36 +941,63 @@
       const TOSS_RELAY_PY_CODE = [
         '# toss_relay.py — StockDiary용 토스증권 공식 Open API 실시간 중계 서버 (Python 3 내장 모듈 전용)',
         '# 실행: python toss_relay.py',
-        'import json, os, time, urllib.parse, urllib.request',
+        'import base64, json, os, threading, time, urllib.error, urllib.parse, urllib.request',
         'from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer',
         '',
         'TOSS_BASE = "https://openapi.tossinvest.com"',
-        'CLIENT_ID = os.environ.get("TOSS_CLIENT_ID", "여기에_발급받은_CLIENT_ID_입력")',
-        'CLIENT_SECRET = os.environ.get("TOSS_CLIENT_SECRET", "여기에_발급받은_CLIENT_SECRET_입력")',
+        'CLIENT_ID = os.environ.get("TOSS_CLIENT_ID", "여기에_발급받은_CLIENT_ID_입력").strip()',
+        'CLIENT_SECRET = os.environ.get("TOSS_CLIENT_SECRET", "여기에_발급받은_CLIENT_SECRET_입력").strip()',
         'PORT = int(os.environ.get("PORT", "8787"))',
         '',
+        '_token_lock = threading.Lock()',
         '_token_cache = {"access_token": "", "expires_at": 0}',
         '',
+        'def _read_http_error(e):',
+        '    try:',
+        '        detail = e.read().decode("utf-8", errors="ignore").strip()',
+        '    except Exception:',
+        '        detail = ""',
+        '    return f"HTTP {e.code} {e.reason}" + (f" | {detail}" if detail else "")',
+        '',
         'def get_access_token(force=False):',
-        '    now = time.time()',
-        '    if not force and _token_cache["access_token"] and now < _token_cache["expires_at"] - 60:',
-        '        return _token_cache["access_token"]',
-        '    body = urllib.parse.urlencode({',
-        '        "grant_type": "client_credentials",',
-        '        "client_id": CLIENT_ID,',
-        '        "client_secret": CLIENT_SECRET,',
-        '    }).encode("utf-8")',
-        '    req = urllib.request.Request(',
-        '        f"{TOSS_BASE}/oauth2/token",',
-        '        data=body,',
-        '        headers={"Content-Type": "application/x-www-form-urlencoded"},',
-        '        method="POST",',
-        '    )',
-        '    with urllib.request.urlopen(req, timeout=8) as resp:',
-        '        data = json.loads(resp.read().decode("utf-8"))',
-        '    _token_cache["access_token"] = data["access_token"]',
-        '    _token_cache["expires_at"] = now + int(data.get("expires_in", 86400))',
-        '    return _token_cache["access_token"]',
+        '    with _token_lock:',
+        '        now = time.time()',
+        '        if not force and _token_cache["access_token"] and now < _token_cache["expires_at"] - 120:',
+        '            return _token_cache["access_token"]',
+        '        if not CLIENT_ID or "여기에_" in CLIENT_ID or not CLIENT_SECRET or "여기에_" in CLIENT_SECRET:',
+        '            raise RuntimeError("CLIENT_ID 또는 CLIENT_SECRET을 실제 발급받은 키로 입력해 주세요.")',
+        '        # 1차: 공식 폼 바디 방식 -> 실패(400/401) 시 2차: HTTP Basic 인증 헤더 방식 자동 재시도',
+        '        basic = base64.b64encode(f"{CLIENT_ID}:{CLIENT_SECRET}".encode("utf-8")).decode("ascii")',
+        '        attempts = [',
+        '            (',
+        '                {"Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json", "User-Agent": "StockDiary-Relay/1.0"},',
+        '                {"grant_type": "client_credentials", "client_id": CLIENT_ID, "client_secret": CLIENT_SECRET},',
+        '            ),',
+        '            (',
+        '                {"Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json", "Authorization": f"Basic {basic}", "User-Agent": "StockDiary-Relay/1.0"},',
+        '                {"grant_type": "client_credentials"},',
+        '            ),',
+        '        ]',
+        '        last_err = None',
+        '        for hdrs, form in attempts:',
+        '            req = urllib.request.Request(',
+        '                f"{TOSS_BASE}/oauth2/token",',
+        '                data=urllib.parse.urlencode(form).encode("utf-8"),',
+        '                headers=hdrs,',
+        '                method="POST",',
+        '            )',
+        '            try:',
+        '                with urllib.request.urlopen(req, timeout=8) as resp:',
+        '                    data = json.loads(resp.read().decode("utf-8"))',
+        '                _token_cache["access_token"] = data["access_token"]',
+        '                _token_cache["expires_at"] = now + int(data.get("expires_in", 86400))',
+        '                return _token_cache["access_token"]',
+        '            except urllib.error.HTTPError as e:',
+        '                last_err = _read_http_error(e)',
+        '                if e.code in (400, 401):',
+        '                    continue',
+        '                raise RuntimeError(last_err)',
+        '        raise RuntimeError(last_err or "토큰 발급 실패")',
         '',
         'def toss_get(path, params=None):',
         '    qs = ("?" + urllib.parse.urlencode(params)) if params else ""',
@@ -978,7 +1005,7 @@
         '        token = get_access_token(force=(attempt == 1))',
         '        req = urllib.request.Request(',
         '            f"{TOSS_BASE}{path}{qs}",',
-        '            headers={"Authorization": f"Bearer {token}", "Accept": "application/json"},',
+        '            headers={"Authorization": f"Bearer {token}", "Accept": "application/json", "User-Agent": "StockDiary-Relay/1.0"},',
         '        )',
         '        try:',
         '            with urllib.request.urlopen(req, timeout=8) as resp:',
@@ -986,7 +1013,7 @@
         '        except urllib.error.HTTPError as e:',
         '            if e.code == 401 and attempt == 0:',
         '                continue',
-        '            raise',
+        '            raise RuntimeError(_read_http_error(e))',
         '',
         'class RelayHandler(BaseHTTPRequestHandler):',
         '    def _send(self, code, payload):',
@@ -1024,11 +1051,12 @@
         '                data = toss_get("/api/v1/candles", {"symbol": symbol, "interval": api_interval, "count": count, "adjusted": "true"})',
         '                self._send(200, data)',
         '            elif parsed.path == "/api/fx":',
-        '                data = toss_get("/api/v1/exchange-rate", {"base_currency": "USD", "quote_currency": "KRW"})',
+        '                data = toss_get("/api/v1/exchange-rate")',
         '                self._send(200, data)',
         '            else:',
         '                self._send(404, {"error": "Not found"})',
         '        except Exception as e:',
+        '            print(f"[StockDiary Relay Error] {parsed.path}: {e}")',
         '            self._send(502, {"error": str(e)})',
         '',
         'if __name__ == "__main__":',
@@ -1433,10 +1461,11 @@
           const res = await fetch(`${base}/api/candles?symbol=${encodeURIComponent(key)}&interval=${encodeURIComponent(apiInterval)}&count=${reqCount}`, { signal: ctrl.signal });
           if (!res.ok) throw new Error('HTTP ' + res.status);
           const data = await res.json();
-          if (data && data.error) throw new Error(data.error);
-          const rawList = Array.isArray(data)
-            ? data
-            : (Array.isArray(data.candles) ? data.candles : (Array.isArray(data.data) ? data.data : (Array.isArray(data.items) ? data.items : [])));
+          if (data && data.error) throw new Error(typeof data.error === 'string' ? data.error : JSON.stringify(data.error));
+          const payload = (data && data.result !== undefined) ? data.result : data;
+          const rawList = Array.isArray(payload)
+            ? payload
+            : (Array.isArray(payload && payload.candles) ? payload.candles : (Array.isArray(payload && payload.data) ? payload.data : (Array.isArray(payload && payload.items) ? payload.items : [])));
           const isIntraday = iv.endsWith('m') || iv.endsWith('h');
           let candles = rawList.map(c => {
             const rawDate = c.timestamp || c.date || c.time || c.dt || '';
@@ -1557,9 +1586,10 @@
           const res = await fetch(`${base}/api/prices?symbols=${encodeURIComponent(uniqueCodes.join(','))}`, { signal: ctrl.signal });
           if (!res.ok) throw new Error('HTTP ' + res.status);
           const data = await res.json();
-          const list = Array.isArray(data)
-            ? data
-            : (Array.isArray(data.prices) ? data.prices : (Array.isArray(data.data) ? data.data : (Array.isArray(data.items) ? data.items : [])));
+          const payload = (data && data.result !== undefined) ? data.result : data;
+          const list = Array.isArray(payload)
+            ? payload
+            : (Array.isArray(payload && payload.prices) ? payload.prices : (Array.isArray(payload && payload.data) ? payload.data : (Array.isArray(payload && payload.items) ? payload.items : [])));
 
           let updated = 0;
           if (list.length) {
@@ -1572,9 +1602,9 @@
                 updated++;
               }
             });
-          } else if (data && typeof data === 'object') {
+          } else if (payload && typeof payload === 'object') {
             // 단일 객체 또는 { "005930": { price: ... } } 맵 응답 처리
-            Object.entries(data).forEach(([k, v]) => {
+            Object.entries(payload).forEach(([k, v]) => {
               const sym = String(k).toUpperCase();
               const price = typeof v === 'number' ? v : extractPriceNumber(v);
               if (uniqueCodes.includes(sym) && price > 0) {
@@ -1608,9 +1638,14 @@
           const res = await fetch(`${base}/api/fx`, { signal: ctrl.signal });
           if (!res.ok) return 0;
           const data = await res.json();
+          const payload = (data && data.result !== undefined) ? data.result : data;
+          let targetObj = payload;
+          if (Array.isArray(payload)) {
+            targetObj = payload.find(x => String(x.baseCurrency || x.currency || x.symbol || '').toUpperCase().includes('USD')) || payload[0] || {};
+          }
           const rate = Number(
-            data.basePrice || data.usdKrw || data.rate || data.exchangeRate ||
-            (data.data && (data.data.basePrice || data.data.usdKrw || data.data.rate)) || 0
+            (targetObj && (targetObj.basePrice || targetObj.exchangeRate || targetObj.usdKrw || targetObj.rate || targetObj.buyRate)) ||
+            (data && data.data && (data.data.basePrice || data.data.usdKrw || data.data.rate)) || 0
           );
           return rate > 0 ? rate : 0;
         } catch (_e) {
@@ -3273,10 +3308,17 @@
             box.innerHTML = `<span class="text-emerald-400 font-extrabold">✓ 연결 성공!</span> 토스증권 실시간 시세 수신 확인 (삼성전자: <strong class="text-white">${sample}</strong>${ok ? '' : ' · 응답 포맷 확인'})`;
           } catch (err) {
             const inIframe = (() => { try { return window.self !== window.top; } catch (_e) { return true; } })();
-            const isFetchErr = /failed to fetch|networkerror|load failed/i.test(String(err.message || ''));
+            const msgStr = String(err.message || '');
+            const isFetchErr = /failed to fetch|networkerror|load failed/i.test(msgStr);
+            const is401 = /401|unauthorized|invalid_client|token/i.test(msgStr);
+            const is403 = /403|forbidden|ip/i.test(msgStr);
             let hint = '1) PC에서 <code>python toss_relay.py</code>가 실행 중인지, 2) 토스 콘솔에 현재 IP가 등록되었는지 확인해 주세요.';
             if (inIframe && isFetchErr) {
               hint = '<strong>원인: 현재 미리보기(Preview) 창은 보안상 내 PC(localhost) 접속을 차단합니다!</strong><br/>GitHub/Netlify에 올린 <strong>실제 웹사이트 주소</strong>에서 열거나, <code>stock_diary.html</code>을 PC에 저장해 직접 열어 테스트해 주세요.';
+            } else if (is401) {
+              hint = '<strong>원인: 토스 API 인증(401) 거부</strong> — 중계 서버 연결은 성공했습니다!<br/>1) <strong>중계 서버 코드</strong> 탭의 최신 <code>toss_relay.py</code>(Basic 인증 자동 재시도 포함)로 교체 후 재실행<br/>2) <code>CLIENT_ID</code> / <code>CLIENT_SECRET</code>에 앞뒤 공백·오타가 없는지, 재발급으로 기존 키가 폐기되지 않았는지 확인해 주세요.';
+            } else if (is403) {
+              hint = '<strong>원인: 허용 IP 미등록(403)</strong><br/>토스증권 WTS → 설정 → Open API → <strong>허용 IP 관리</strong>에 내 현재 공인 IP(네이버에 "내 아이피" 검색)를 등록해 주세요.';
             } else if (isFetchErr) {
               hint = '<strong>브라우저 로컬 네트워크 접근 차단(PNA)</strong>일 가능성이 높습니다.<br/>1) <strong>중계 서버 코드</strong> 탭의 최신 <code>toss_relay.py</code>로 교체 후 재실행<br/>2) 크롬 주소창 왼쪽 설정 아이콘 → <strong>로컬 네트워크 접근 허용</strong> 켜기<br/>3) 주소를 <code>http://127.0.0.1:8787</code>로 바꿔 시도해 보세요.';
             }
