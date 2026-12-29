@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#0b0e14" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="StockDiary Pro" />
+  <meta name="apple-mobile-web-app-title" content="StockDiary" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23f43f5e'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M12 44l14-14 9 9 17-17M42 22h10v10' fill='none' stroke='%23fff' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
-  <title>StockDiary Pro — 나만의 주식 다이어리</title>
+  <title>StockDiary — 나만의 주식 다이어리</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Chart.js CDN (평단가 변화 추이 모달) -->
@@ -16,30 +16,32 @@
   <!-- Pretendard Web Font -->
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Pretendard Variable"', 'Pretendard', '"Noto Sans KR"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
-          },
-          colors: {
-            desk: {
-              bg: '#0b0e14',
-              panel: '#111622',
-              card: '#161d2e',
-              hover: '#1e273d',
-              border: '#243047',
-              text: '#e2e8f0',
-              muted: '#8b9ab5',
+    if (window.tailwind) {
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['"Pretendard Variable"', 'Pretendard', '"Noto Sans KR"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+              mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
             },
-            up: { DEFAULT: '#f43f5e', soft: 'rgba(244,63,94,0.14)', border: 'rgba(244,63,94,0.35)' },
-            down: { DEFAULT: '#3b82f6', soft: 'rgba(59,130,246,0.14)', border: 'rgba(59,130,246,0.35)' },
+            colors: {
+              desk: {
+                bg: '#0b0e14',
+                panel: '#111622',
+                card: '#161d2e',
+                hover: '#1e273d',
+                border: '#243047',
+                text: '#e2e8f0',
+                muted: '#8b9ab5',
+              },
+              up: { DEFAULT: '#f43f5e', soft: 'rgba(244,63,94,0.14)', border: 'rgba(244,63,94,0.35)' },
+              down: { DEFAULT: '#3b82f6', soft: 'rgba(59,130,246,0.14)', border: 'rgba(59,130,246,0.35)' },
+            }
           }
         }
-      }
-    };
+      };
+    }
   </script>
   <style>
     html { scroll-behavior: smooth; color-scheme: dark; }
@@ -103,7 +105,7 @@
         </div>
         <div class="leading-tight">
           <div class="flex items-center gap-2">
-            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">StockDiary Pro</h1>
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">StockDiary</h1>
             <span id="nav-status-pill" class="hidden items-center gap-1.5 px-2 py-0.5 text-[10px] font-bold rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
               <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
               <span>시세 확인 대기</span>
@@ -154,7 +156,7 @@
           <span>실시간 시세 설정</span>
         </button>
         <button id="btn-backup-modal" type="button" class="px-2.5 sm:px-3 py-1.5 text-xs font-bold text-desk-text bg-desk-card border border-desk-border hover:bg-desk-hover rounded-xl cursor-pointer transition-colors">백업/복원</button>
-        <button id="btn-reset-sample" type="button" class="px-2.5 sm:px-3 py-1.5 text-xs font-bold text-desk-muted bg-desk-panel border border-desk-border hover:text-white hover:bg-desk-hover rounded-xl cursor-pointer transition-colors">샘플 초기화</button>
+        <button id="btn-clear-all" type="button" class="px-2.5 sm:px-3 py-1.5 text-xs font-bold text-desk-muted bg-desk-panel border border-desk-border hover:text-rose-300 hover:border-rose-500/40 hover:bg-rose-500/10 rounded-xl cursor-pointer transition-colors">전체 초기화</button>
       </div>
     </div>
   </header>
@@ -942,13 +944,35 @@
     </div>
   </div>
 
+  <!-- ===================== 모달 9: 전체 데이터 초기화 확인 ===================== -->
+  <div id="clear-all-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-xs p-4">
+    <div class="bg-desk-panel rounded-2xl shadow-2xl border border-desk-border w-full max-w-sm overflow-hidden">
+      <div class="px-5 py-4 border-b border-desk-border bg-[#0e131d] flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+          <h3 class="text-sm sm:text-base font-extrabold text-white">전체 매매 기록 초기화</h3>
+        </div>
+        <button id="btn-ca-close" type="button" class="text-desk-muted hover:text-white cursor-pointer font-bold px-1.5 py-0.5">✕</button>
+      </div>
+      <div class="p-5 space-y-4 text-xs">
+        <p class="text-desk-text leading-relaxed">
+          저장된 모든 매매 기록과 포트폴리오 내역이 삭제됩니다. 필요한 경우 먼저 <strong class="text-white">백업/복원</strong>에서 JSON 파일로 저장해 두세요.
+        </p>
+        <div class="flex justify-end gap-2">
+          <button id="btn-ca-cancel" type="button" class="px-3.5 py-2 text-xs font-bold text-desk-muted bg-desk-card hover:bg-desk-hover rounded-xl cursor-pointer">취소</button>
+          <button id="btn-ca-confirm" type="button" class="px-4 py-2 text-xs font-extrabold text-white bg-rose-600 hover:bg-rose-500 rounded-xl cursor-pointer transition-colors">전체 삭제</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- 토스트 알림 -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-100 text-slate-950 text-xs font-extrabold shadow-2xl"></div>
 
   <script>
     /**
      * =========================================================================
-     * StockDiary Pro — 3-Tier Real-Time Market Data Engine + Calendar + Canvas
+     * StockDiary — 3-Tier Real-Time Market Data Engine + Calendar + Canvas
      * =========================================================================
      */
 
@@ -1043,7 +1067,7 @@
     ];
 
     const SERVER_PY_CODE = `"""
-StockDiary Pro - 로컬 실시간 시세 프록시 서버 (server.py)
+StockDiary - 로컬 실시간 시세 프록시 서버 (server.py)
 설치: pip install flask flask-cors requests
 실행: python server.py
 참고: 초단위 틱 실시간 체결/WebSocket은 한국투자증권(KIS Developers OpenAPI) 또는
@@ -1155,7 +1179,7 @@ def fetch_yahoo_chart(symbol: str, interval: str = "day"):
 
 @app.route("/api/health")
 def health():
-    return jsonify({"ok": True, "server": "StockDiary Pro Local Proxy", "time": datetime.now().isoformat()})
+    return jsonify({"ok": True, "server": "StockDiary Local Proxy", "time": datetime.now().isoformat()})
 
 
 @app.route("/api/quote")
@@ -1231,7 +1255,7 @@ def api_fx():
 
 
 if __name__ == "__main__":
-    print("StockDiary Pro 로컬 시세 서버 시작: http://localhost:8000")
+    print("StockDiary 로컬 시세 서버 시작: http://localhost:8000")
     app.run(host="0.0.0.0", port=8000, debug=False)
 `;
 
@@ -1450,52 +1474,60 @@ if __name__ == "__main__":
       try { localStorage.setItem(LS_CACHE, JSON.stringify(state.marketCache)); } catch (e) { console.error(e); }
     }
 
+    const LEGACY_SAMPLE_IDS = new Set(['t1', 't2', 't3', 't4', 't5']);
+
     function loadStorage() {
       try {
         const t = JSON.parse(localStorage.getItem(LS_TRADES) || 'null');
-        if (Array.isArray(t)) state.trades = t;
-        else seedData();
-      } catch { seedData(); }
+        if (Array.isArray(t)) {
+          // 이전 배포 버전에 들어있던 기본 예시(t1~t5)만 남아 있으면 자동 비우기
+          const onlyLegacySamples = t.length > 0 && t.every(item => LEGACY_SAMPLE_IDS.has(item.id));
+          if (onlyLegacySamples && !localStorage.getItem('sdp_v2_sample_cleaned')) {
+            state.trades = [];
+            saveTrades();
+            localStorage.setItem('sdp_v2_sample_cleaned', '1');
+          } else {
+            state.trades = t;
+          }
+        } else {
+          state.trades = [];
+        }
+      } catch (_e) { state.trades = []; }
 
       try {
         const cs = JSON.parse(localStorage.getItem(LS_CUSTOM_STOCKS) || '[]');
         if (Array.isArray(cs)) state.customStocks = cs;
-      } catch {}
+      } catch (_e) {}
 
       try {
         const dr = JSON.parse(localStorage.getItem(LS_DRAWINGS) || '{}');
         if (dr && typeof dr === 'object') state.drawingsByCode = dr;
-      } catch {}
+      } catch (_e) {}
 
       try {
         const st = JSON.parse(localStorage.getItem(LS_SETTINGS) || '{}');
         if (st && typeof st === 'object') {
           state.settings = { ...state.settings, ...st };
         }
-      } catch {}
+      } catch (_e) {}
 
       try {
         const mc = JSON.parse(localStorage.getItem(LS_CACHE) || '{}');
         if (mc && typeof mc === 'object') state.marketCache = mc;
-      } catch {}
+      } catch (_e) {}
     }
 
-    function seedData() {
-      const y = NOW_DATE.getFullYear();
-      const m = NOW_DATE.getMonth();
-      const d = (day) => clampDateToMonth(y, m, day);
-      state.trades = [
-        { id: 't1', date: d(3), type: 'buy', code: '005930', name: '삼성전자', market: 'KOSPI', qty: 10, price: 56200, memo: '60일선 지지 1차 분할매수', createdAt: 1 },
-        { id: 't2', date: d(11), type: 'buy', code: '316140', name: '우리금융지주', market: 'KOSPI', qty: 30, price: 15800, memo: '배당락 전 저가 분할 진입', createdAt: 2 },
-        { id: 't3', date: d(17), type: 'buy', code: '005930', name: '삼성전자', market: 'KOSPI', qty: 5, price: 59400, memo: '돌파 추격 소량 추가 (평단 조정 확인)', createdAt: 3 },
-        { id: 't4', date: d(22), type: 'buy', code: '360750', name: 'TIGER 미국S&P500', market: 'ETF', qty: 20, price: 20400, memo: '월 적립식 매수', createdAt: 4 },
-        { id: 't5', date: TODAY_ISO, type: 'buy', code: '316140', name: '우리금융지주', market: 'KOSPI', qty: 20, price: 16200, memo: '장중 눌림목 2차 분할매수', createdAt: 5 },
-      ];
-      state.calYear = y;
-      state.calMonth = m;
-      state.ymYear = y;
+    function clearAllTrades() {
+      state.trades = [];
+      state.selectedPortfolioCodes.clear();
+      state.pfSelectMode = false;
+      state.calYear = NOW_DATE.getFullYear();
+      state.calMonth = NOW_DATE.getMonth();
+      state.ymYear = state.calYear;
       state.selectedDate = TODAY_ISO;
+      resetTradeForm();
       saveTrades();
+      localStorage.setItem('sdp_v2_sample_cleaned', '1');
     }
 
     // ==================== 3. 3단계 실시간 시세 엔진 & 결정론적 시뮬레이션 ====================
@@ -1686,7 +1718,7 @@ if __name__ == "__main__":
                 source: `실시간/지연 (${px.name})`,
                 kind: 'live'
               };
-            } catch {
+            } catch (_e) {
               // 다음 프록시 시도
             }
           }
@@ -1809,7 +1841,7 @@ if __name__ == "__main__":
               return;
             }
           }
-        } catch {}
+        } catch (_e) {}
       }
       if (state.settings.useCorsProxy) {
         const target = 'https://query1.finance.yahoo.com/v8/finance/chart/KRW=X?range=5d&interval=1d';
@@ -1828,7 +1860,7 @@ if __name__ == "__main__":
               addFetchLog(`[FX] ${px.name} KRW=X 성공: ${state.settings.fxRate}`, 'ok');
               return;
             }
-          } catch {}
+          } catch (_e) {}
         }
       }
       showToast('실시간 환율 조회 실패 — 직접 입력값을 사용합니다.');
@@ -4385,7 +4417,7 @@ if __name__ == "__main__":
         document.body.appendChild(ta);
         ta.select();
         try { document.execCommand('copy'); showToast('server.py 코드가 클립보드에 복사되었습니다.'); }
-        catch { showToast('복사에 실패했습니다. 직접 선택해 복사해 주세요.'); }
+        catch (_e) { showToast('복사에 실패했습니다. 직접 선택해 복사해 주세요.'); }
         document.body.removeChild(ta);
       });
 
@@ -4398,7 +4430,7 @@ if __name__ == "__main__":
           const buf = reader.result;
           let txt = new TextDecoder('utf-8').decode(buf);
           if (txt.includes('\uFFFD')) {
-            try { txt = new TextDecoder('euc-kr').decode(buf); } catch {}
+            try { txt = new TextDecoder('euc-kr').decode(buf); } catch (_e) {}
           }
           document.getElementById('csv-paste-input').value = txt;
         };
@@ -4510,20 +4542,30 @@ if __name__ == "__main__":
             renderAll();
             document.getElementById('backup-modal').classList.add('hidden');
             document.getElementById('backup-modal').classList.remove('flex');
-            showToast('백업 데이터가 성공적으로 복원되었습니다.');
-          } catch {
-            showToast('올바른 백업 JSON 파일이 아닙니다.');
+            showToast('백업 파일이 성공적으로 복원되었습니다.');
+          } catch (err) {
+            console.error(err);
+            showToast('유효한 백업 JSON 파일이 아닙니다.');
           }
         };
-        reader.readAsText(file, 'utf-8');
+        reader.readAsText(file);
       });
 
-      document.getElementById('btn-reset-sample').addEventListener('click', () => {
-        seedData();
-        state.selectedPortfolioCodes.clear();
-        state.pfSelectMode = false;
+      document.getElementById('btn-clear-all').addEventListener('click', () => {
+        const m = document.getElementById('clear-all-modal');
+        m.classList.remove('hidden'); m.classList.add('flex');
+      });
+      const closeClearAllModal = () => {
+        const m = document.getElementById('clear-all-modal');
+        m.classList.add('hidden'); m.classList.remove('flex');
+      };
+      document.getElementById('btn-ca-close').addEventListener('click', closeClearAllModal);
+      document.getElementById('btn-ca-cancel').addEventListener('click', closeClearAllModal);
+      document.getElementById('btn-ca-confirm').addEventListener('click', () => {
+        clearAllTrades();
+        closeClearAllModal();
         renderAll();
-        showToast('샘플 매매 데이터로 초기화되었습니다.');
+        showToast('모든 매매 기록이 초기화되었습니다.');
       });
 
       // 8) 주식 히스토리 허브 모달 이벤트
