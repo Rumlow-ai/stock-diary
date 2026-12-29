@@ -941,7 +941,7 @@
       const TOSS_RELAY_PY_CODE = [
         '# toss_relay.py — StockDiary용 토스증권 공식 Open API 실시간 중계 서버 (Python 3 내장 모듈 전용)',
         '# 실행: python toss_relay.py',
-        'import base64, json, os, threading, time, urllib.error, urllib.parse, urllib.request',
+        'import base64, gzip, json, os, threading, time, urllib.error, urllib.parse, urllib.request, zlib',
         'from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer',
         '',
         'TOSS_BASE = "https://openapi.tossinvest.com"',
@@ -952,9 +952,39 @@
         '_token_lock = threading.Lock()',
         '_token_cache = {"access_token": "", "expires_at": 0}',
         '',
+        'def _decode_body(raw, headers=None):',
+        '    if not raw:',
+        '        return ""',
+        '    enc = (headers.get("Content-Encoding", "") if headers else "").lower()',
+        '    if "gzip" in enc or raw[:2] == b"\\x1f\\x8b":',
+        '        try:',
+        '            raw = gzip.decompress(raw)',
+        '        except Exception:',
+        '            pass',
+        '    elif "deflate" in enc or (len(raw) > 2 and raw[0] == 0x78):',
+        '        try:',
+        '            raw = zlib.decompress(raw)',
+        '        except Exception:',
+        '            try:',
+        '                raw = zlib.decompress(raw, -zlib.MAX_WBITS)',
+        '            except Exception:',
+        '                pass',
+        '    else:',
+        '        # 헤더 없이 압축(raw deflate)되어 내려오는 엣지 응답 자동 해제',
+        '        if raw[:1] not in (b"{", b"[", b"<"):',
+        '            for wbits in (16 + zlib.MAX_WBITS, zlib.MAX_WBITS, -zlib.MAX_WBITS):',
+        '                try:',
+        '                    cand = zlib.decompress(raw, wbits)',
+        '                    if cand[:1] in (b"{", b"["):',
+        '                        raw = cand',
+        '                        break',
+        '                except Exception:',
+        '                    pass',
+        '    return raw.decode("utf-8", errors="replace").strip()',
+        '',
         'def _read_http_error(e):',
         '    try:',
-        '        detail = e.read().decode("utf-8", errors="ignore").strip()',
+        '        detail = _decode_body(e.read(), getattr(e, "headers", None))',
         '    except Exception:',
         '        detail = ""',
         '    return f"HTTP {e.code} {e.reason}" + (f" | {detail}" if detail else "")',
@@ -968,15 +998,10 @@
         '            raise RuntimeError("CLIENT_ID 또는 CLIENT_SECRET을 실제 발급받은 키로 입력해 주세요.")',
         '        # 1차: 공식 폼 바디 방식 -> 실패(400/401) 시 2차: HTTP Basic 인증 헤더 방식 자동 재시도',
         '        basic = base64.b64encode(f"{CLIENT_ID}:{CLIENT_SECRET}".encode("utf-8")).decode("ascii")',
+        '        base_hdrs = {"Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json", "Accept-Encoding": "identity", "User-Agent": "StockDiary-Relay/1.0"}',
         '        attempts = [',
-        '            (',
-        '                {"Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json", "User-Agent": "StockDiary-Relay/1.0"},',
-        '                {"grant_type": "client_credentials", "client_id": CLIENT_ID, "client_secret": CLIENT_SECRET},',
-        '            ),',
-        '            (',
-        '                {"Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json", "Authorization": f"Basic {basic}", "User-Agent": "StockDiary-Relay/1.0"},',
-        '                {"grant_type": "client_credentials"},',
-        '            ),',
+        '            (dict(base_hdrs), {"grant_type": "client_credentials", "client_id": CLIENT_ID, "client_secret": CLIENT_SECRET}),',
+        '            ({**base_hdrs, "Authorization": f"Basic {basic}"}, {"grant_type": "client_credentials"}),',
         '        ]',
         '        last_err = None',
         '        for hdrs, form in attempts:',
@@ -988,7 +1013,7 @@
         '            )',
         '            try:',
         '                with urllib.request.urlopen(req, timeout=8) as resp:',
-        '                    data = json.loads(resp.read().decode("utf-8"))',
+        '                    data = json.loads(_decode_body(resp.read(), resp.headers))',
         '                _token_cache["access_token"] = data["access_token"]',
         '                _token_cache["expires_at"] = now + int(data.get("expires_in", 86400))',
         '                return _token_cache["access_token"]',
@@ -1005,11 +1030,11 @@
         '        token = get_access_token(force=(attempt == 1))',
         '        req = urllib.request.Request(',
         '            f"{TOSS_BASE}{path}{qs}",',
-        '            headers={"Authorization": f"Bearer {token}", "Accept": "application/json", "User-Agent": "StockDiary-Relay/1.0"},',
+        '            headers={"Authorization": f"Bearer {token}", "Accept": "application/json", "Accept-Encoding": "identity", "User-Agent": "StockDiary-Relay/1.0"},',
         '        )',
         '        try:',
         '            with urllib.request.urlopen(req, timeout=8) as resp:',
-        '                return json.loads(resp.read().decode("utf-8"))',
+        '                return json.loads(_decode_body(resp.read(), resp.headers))',
         '        except urllib.error.HTTPError as e:',
         '            if e.code == 401 and attempt == 0:',
         '                continue',
@@ -3311,14 +3336,14 @@
             const msgStr = String(err.message || '');
             const isFetchErr = /failed to fetch|networkerror|load failed/i.test(msgStr);
             const is401 = /401|unauthorized|invalid_client|token/i.test(msgStr);
-            const is403 = /403|forbidden|ip/i.test(msgStr);
+            const is403 = /403|forbidden|ip|edge-blocked/i.test(msgStr);
             let hint = '1) PC에서 <code>python toss_relay.py</code>가 실행 중인지, 2) 토스 콘솔에 현재 IP가 등록되었는지 확인해 주세요.';
             if (inIframe && isFetchErr) {
               hint = '<strong>원인: 현재 미리보기(Preview) 창은 보안상 내 PC(localhost) 접속을 차단합니다!</strong><br/>GitHub/Netlify에 올린 <strong>실제 웹사이트 주소</strong>에서 열거나, <code>stock_diary.html</code>을 PC에 저장해 직접 열어 테스트해 주세요.';
+            } else if (/edge-blocked/i.test(msgStr) || is403) {
+              hint = '<strong>원인: 허용 IP 미등록(edge-blocked / 403)</strong><br/>토스증권 WTS → 설정 → Open API → <strong>허용 IP 관리</strong>에 내 현재 공인 IP(네이버에 "내 아이피" 검색 또는 <code>curl ifconfig.me</code>)를 등록해 주세요.';
             } else if (is401) {
-              hint = '<strong>원인: 토스 API 인증(401) 거부</strong> — 중계 서버 연결은 성공했습니다!<br/>1) <strong>중계 서버 코드</strong> 탭의 최신 <code>toss_relay.py</code>(Basic 인증 자동 재시도 포함)로 교체 후 재실행<br/>2) <code>CLIENT_ID</code> / <code>CLIENT_SECRET</code>에 앞뒤 공백·오타가 없는지, 재발급으로 기존 키가 폐기되지 않았는지 확인해 주세요.';
-            } else if (is403) {
-              hint = '<strong>원인: 허용 IP 미등록(403)</strong><br/>토스증권 WTS → 설정 → Open API → <strong>허용 IP 관리</strong>에 내 현재 공인 IP(네이버에 "내 아이피" 검색)를 등록해 주세요.';
+              hint = '<strong>원인: 토스 API 인증(401) 거부</strong> — 중계 서버 연결은 성공했습니다!<br/>1) <strong>중계 서버 코드</strong> 탭의 최신 <code>toss_relay.py</code>(압축 자동 해제 포함)로 교체 후 재실행하면 정확한 사유가 한글/영문으로 표시됩니다.<br/>2) <code>CLIENT_ID</code> / <code>CLIENT_SECRET</code>이 토스 WTS에서 <strong>복사 버튼</strong>으로 복사한 최신 키와 정확히 일치하는지 확인해 주세요.';
             } else if (isFetchErr) {
               hint = '<strong>브라우저 로컬 네트워크 접근 차단(PNA)</strong>일 가능성이 높습니다.<br/>1) <strong>중계 서버 코드</strong> 탭의 최신 <code>toss_relay.py</code>로 교체 후 재실행<br/>2) 크롬 주소창 왼쪽 설정 아이콘 → <strong>로컬 네트워크 접근 허용</strong> 켜기<br/>3) 주소를 <code>http://127.0.0.1:8787</code>로 바꿔 시도해 보세요.';
             }
