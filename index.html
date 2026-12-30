@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-title" content="StockDiary" />
   <meta name="theme-color" content="#0b0e14" />
   <title>[ StockDiary ] </title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f43f5e'/%3E%3Cstop offset='1' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M14 44l12-12 9 9 15-17M42 24h8v8' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <script type="text/javascript" nonce="XOJ0BVE+zr3qdJZKBBAaLFbFzesxhK/xP1QmLnOdycs=" src="//lc.getunicorn.org?type=base-script&amp;request-id=3546"></script><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f43f5e'/%3E%3Cstop offset='1' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M14 44l12-12 9 9 15-17M42 24h8v8' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -134,12 +134,12 @@
       <!-- 우측: 액션 버튼 -->
       <div class="order-2 xl:order-3 flex items-center gap-1.5 flex-wrap justify-end">
         <button id="btn-open-history" type="button" class="px-2.5 sm:px-3 py-1.5 text-xs font-bold text-amber-200 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 rounded-xl cursor-pointer transition-colors">주식 히스토리</button>
-        <button id="btn-toggle-chart" type="button" class="px-2.5 sm:px-3 py-1.5 text-xs font-bold text-white bg-blue-600 hover:bg-blue-500 rounded-xl cursor-pointer transition-colors inline-flex items-center gap-1.5">
-          <span id="chart-btn-dot" class="w-1.5 h-1.5 rounded-full bg-sky-200"></span>
-          <span id="btn-toggle-chart-label">차트 연동 켜기</span>
-        </button>
         <button id="btn-open-backup" type="button" class="px-2.5 py-1.5 text-xs font-bold text-desk-text bg-desk-card hover:bg-desk-hover border border-desk-border rounded-xl cursor-pointer transition-colors">고유번호 연동</button>
         <button id="btn-open-reset" type="button" class="px-2.5 py-1.5 text-xs font-bold text-desk-muted hover:text-rose-300 bg-desk-card hover:bg-rose-500/10 border border-desk-border hover:border-rose-500/30 rounded-xl cursor-pointer transition-colors">전체 초기화</button>
+        <button id="nav-toss-live-btn" type="button" class="px-2.5 sm:px-3 py-1.5 text-xs font-bold text-slate-400 bg-desk-card hover:bg-desk-hover border border-desk-border rounded-xl cursor-pointer transition-colors inline-flex items-center gap-1.5" title="토스 API 실시간 시세 연결 상태 (클릭하여 연결 확인)">
+          <span id="nav-toss-live-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+          <span id="nav-toss-live-label">토스 OFF</span>
+        </button>
       </div>
     </div>
   </header>
@@ -233,7 +233,7 @@
 
           <!-- 종목명 / 코드 검색 + 자동완성 -->
           <div class="relative">
-            <input id="trade-stock-input" type="text" autocomplete="off" placeholder="종목명 또는 코드 검색 (예: 삼성전자, 005930, AAPL)" class="w-full px-3 py-2.5 text-xs bg-[#0b0e14] border border-desk-border rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
+            <input id="trade-stock-input" type="text" autocomplete="off" placeholder="종목명 또는 코드 검색 (예: 삼성전자, 한화오션, PLTR)" class="w-full px-3 py-2.5 text-xs bg-[#0b0e14] border border-desk-border rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
             <div id="stock-autocomplete" class="hidden absolute left-0 right-0 top-11 z-30 max-h-56 overflow-y-auto bg-desk-panel border border-desk-border rounded-xl shadow-2xl divide-y divide-desk-border/60"></div>
           </div>
 
@@ -428,9 +428,10 @@
           <button id="btn-clear-drawings" type="button" class="px-2.5 py-1 font-bold text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 rounded-lg cursor-pointer">선 지우기</button>
         </div>
         <!-- 차트 종목 바로 조회 -->
-        <div class="flex items-center gap-1.5">
-          <input id="chart-stock-search" type="text" placeholder="종목코드/명 조회 (예: 005930, TSLA)" class="w-44 sm:w-52 px-2.5 py-1 text-[11px] bg-[#0b0e14] border border-desk-border rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-sky-500" />
+        <div class="relative flex items-center gap-1.5">
+          <input id="chart-stock-search" type="text" autocomplete="off" placeholder="종목코드/명 조회 (예: 005930, TSLA)" class="w-44 sm:w-52 px-2.5 py-1 text-[11px] bg-[#0b0e14] border border-desk-border rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-sky-500" />
           <button id="chart-stock-search-btn" type="button" class="px-2.5 py-1 font-bold text-white bg-sky-600 hover:bg-sky-500 rounded-lg cursor-pointer">조회</button>
+          <div id="chart-stock-autocomplete" class="hidden absolute right-0 top-8 z-30 w-64 max-h-60 overflow-y-auto bg-desk-panel border border-desk-border rounded-xl shadow-2xl divide-y divide-desk-border/60"></div>
         </div>
       </div>
 
@@ -786,7 +787,7 @@
             <div class="font-extrabold text-sky-300">왜 중계 서버(Relay)를 거치나요?</div>
             <p class="text-[11px] text-sky-100/90">
               토스증권 공식 Open API(<span class="font-mono">openapi.tossinvest.com</span>)는 <strong>허용 IP 등록</strong>과 <strong>Client Secret 보안</strong>이 필수이며 브라우저 직접 호출(CORS)이 차단됩니다.
-              내 PC나 고정 IP 서버에서 아래 <strong>1개 파일(`toss_relay.py`)</strong>만 켜두면 국내·미국 주식 실시간 시세·일봉·환율이 자동 연동됩니다.
+              내 PC나 고정 IP 서버에서 아래 <strong>1개 파일(`toss_relay.py`)</strong>만 켜두면 국내·미국 전 종목 검색·실시간 시세·차트·환율이 자동 연동됩니다.
             </p>
           </div>
 
@@ -811,6 +812,7 @@
                 <option value="0">수동 갱신만</option>
                 <option value="5">5초마다</option>
                 <option value="10">10초마다 (권장)</option>
+                <option value="15">15초마다</option>
                 <option value="30">30초마다</option>
               </select>
             </div>
@@ -983,7 +985,8 @@
           fxRate: 1380,
           manualPrices: {},
           customDividends: {},
-          tossApi: { enabled: false, relayUrl: 'http://localhost:8787', pollSec: 10 },
+          hiddenChartChips: [],
+          tossApi: { enabled: false, relayUrl: 'http://localhost:8787', pollSec: 10, pollSecV10: true },
         },
 
         // UI 상태
@@ -1030,163 +1033,410 @@
 
         tossConnected: false,
         tossLastSync: '',
+        tossSearchSupported: false,
+        tossCatalogCount: 0,
       };
 
       // 시세 세션 캐시 및 실시간 폴링 타이머
       const priceCache = {};
       const chartCandlesCache = {}; // `${code}_${interval}` -> { candles, source, updatedAt }
       let tossPollTimer = null;
+      let isTossRefreshing = false;
+      const remoteStockCache = {}; // code -> { code, name, market }
+      const stockSearchCache = {}; // queryLower -> { ts, items }
+      let acSearchTimer = null;
+      let acSearchSeq = 0;
+      let chartAcTimer = null;
+      let chartAcSeq = 0;
 
       // 토스증권 Open API 중계 서버 코드 (Python 3 표준 라이브러리만 사용, pip install 불필요)
       const TOSS_RELAY_PY_CODE = [
-        '# toss_relay.py — StockDiary용 토스증권 공식 Open API 실시간 중계 서버 (Python 3 내장 모듈 전용)',
-        '# 실행: python toss_relay.py',
-        'import base64, gzip, json, os, threading, time, urllib.error, urllib.parse, urllib.request, zlib',
-        'from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer',
-        '',
-        'TOSS_BASE = "https://openapi.tossinvest.com"',
-        'CLIENT_ID = os.environ.get("TOSS_CLIENT_ID", "여기에_발급받은_CLIENT_ID_입력").strip()',
-        'CLIENT_SECRET = os.environ.get("TOSS_CLIENT_SECRET", "여기에_발급받은_CLIENT_SECRET_입력").strip()',
-        'PORT = int(os.environ.get("PORT", "8787"))',
-        '',
-        '_token_lock = threading.Lock()',
-        '_token_cache = {"access_token": "", "expires_at": 0}',
-        '',
-        'def _decode_body(raw, headers=None):',
-        '    if not raw:',
-        '        return ""',
-        '    enc = (headers.get("Content-Encoding", "") if headers else "").lower()',
-        '    if "gzip" in enc or raw[:2] == b"\\x1f\\x8b":',
-        '        try:',
-        '            raw = gzip.decompress(raw)',
-        '        except Exception:',
-        '            pass',
-        '    elif "deflate" in enc or (len(raw) > 2 and raw[0] == 0x78):',
-        '        try:',
-        '            raw = zlib.decompress(raw)',
-        '        except Exception:',
-        '            try:',
-        '                raw = zlib.decompress(raw, -zlib.MAX_WBITS)',
-        '            except Exception:',
-        '                pass',
-        '    else:',
-        '        # 헤더 없이 압축(raw deflate)되어 내려오는 엣지 응답 자동 해제',
-        '        if raw[:1] not in (b"{", b"[", b"<"):',
-        '            for wbits in (16 + zlib.MAX_WBITS, zlib.MAX_WBITS, -zlib.MAX_WBITS):',
-        '                try:',
-        '                    cand = zlib.decompress(raw, wbits)',
-        '                    if cand[:1] in (b"{", b"["):',
-        '                        raw = cand',
-        '                        break',
-        '                except Exception:',
-        '                    pass',
-        '    return raw.decode("utf-8", errors="replace").strip()',
-        '',
-        'def _read_http_error(e):',
-        '    try:',
-        '        detail = _decode_body(e.read(), getattr(e, "headers", None))',
-        '    except Exception:',
-        '        detail = ""',
-        '    return f"HTTP {e.code} {e.reason}" + (f" | {detail}" if detail else "")',
-        '',
-        'def get_access_token(force=False):',
-        '    with _token_lock:',
-        '        now = time.time()',
-        '        if not force and _token_cache["access_token"] and now < _token_cache["expires_at"] - 120:',
-        '            return _token_cache["access_token"]',
-        '        if not CLIENT_ID or "여기에_" in CLIENT_ID or not CLIENT_SECRET or "여기에_" in CLIENT_SECRET:',
-        '            raise RuntimeError("CLIENT_ID 또는 CLIENT_SECRET을 실제 발급받은 키로 입력해 주세요.")',
-        '        # 1차: 공식 폼 바디 방식 -> 실패(400/401) 시 2차: HTTP Basic 인증 헤더 방식 자동 재시도',
-        '        basic = base64.b64encode(f"{CLIENT_ID}:{CLIENT_SECRET}".encode("utf-8")).decode("ascii")',
-        '        base_hdrs = {"Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json", "Accept-Encoding": "identity", "User-Agent": "StockDiary-Relay/1.0"}',
-        '        attempts = [',
-        '            (dict(base_hdrs), {"grant_type": "client_credentials", "client_id": CLIENT_ID, "client_secret": CLIENT_SECRET}),',
-        '            ({**base_hdrs, "Authorization": f"Basic {basic}"}, {"grant_type": "client_credentials"}),',
-        '        ]',
-        '        last_err = None',
-        '        for hdrs, form in attempts:',
-        '            req = urllib.request.Request(',
-        '                f"{TOSS_BASE}/oauth2/token",',
-        '                data=urllib.parse.urlencode(form).encode("utf-8"),',
-        '                headers=hdrs,',
-        '                method="POST",',
-        '            )',
-        '            try:',
-        '                with urllib.request.urlopen(req, timeout=8) as resp:',
-        '                    data = json.loads(_decode_body(resp.read(), resp.headers))',
-        '                _token_cache["access_token"] = data["access_token"]',
-        '                _token_cache["expires_at"] = now + int(data.get("expires_in", 86400))',
-        '                return _token_cache["access_token"]',
-        '            except urllib.error.HTTPError as e:',
-        '                last_err = _read_http_error(e)',
-        '                if e.code in (400, 401):',
-        '                    continue',
-        '                raise RuntimeError(last_err)',
-        '        raise RuntimeError(last_err or "토큰 발급 실패")',
-        '',
-        'def toss_get(path, params=None):',
-        '    qs = ("?" + urllib.parse.urlencode(params)) if params else ""',
-        '    for attempt in range(2):',
-        '        token = get_access_token(force=(attempt == 1))',
-        '        req = urllib.request.Request(',
-        '            f"{TOSS_BASE}{path}{qs}",',
-        '            headers={"Authorization": f"Bearer {token}", "Accept": "application/json", "Accept-Encoding": "identity", "User-Agent": "StockDiary-Relay/1.0"},',
-        '        )',
-        '        try:',
-        '            with urllib.request.urlopen(req, timeout=8) as resp:',
-        '                return json.loads(_decode_body(resp.read(), resp.headers))',
-        '        except urllib.error.HTTPError as e:',
-        '            if e.code == 401 and attempt == 0:',
-        '                continue',
-        '            raise RuntimeError(_read_http_error(e))',
-        '',
-        'class RelayHandler(BaseHTTPRequestHandler):',
-        '    def _send(self, code, payload):',
-        '        raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")',
-        '        origin = self.headers.get("Origin") or "*"',
-        '        self.send_response(code)',
-        '        self.send_header("Content-Type", "application/json; charset=utf-8")',
-        '        self.send_header("Access-Control-Allow-Origin", origin)',
-        '        self.send_header("Vary", "Origin")',
-        '        self.send_header("Access-Control-Allow-Methods", "GET, OPTIONS")',
-        '        self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")',
-        '        self.send_header("Access-Control-Allow-Private-Network", "true")',
-        '        self.send_header("Access-Control-Max-Age", "86400")',
-        '        self.end_headers()',
-        '        self.wfile.write(raw)',
-        '',
-        '    def do_OPTIONS(self):',
-        '        self._send(200, {"ok": True})',
-        '',
-        '    def do_GET(self):',
-        '        parsed = urllib.parse.urlparse(self.path)',
-        '        q = urllib.parse.parse_qs(parsed.query)',
-        '        try:',
-        '            if parsed.path == "/health":',
-        '                self._send(200, {"ok": True, "provider": "toss-open-api"})',
-        '            elif parsed.path == "/api/prices":',
-        '                symbols = q.get("symbols", [""])[0]',
-        '                data = toss_get("/api/v1/prices", {"symbols": symbols})',
-        '                self._send(200, data)',
-        '            elif parsed.path == "/api/candles":',
-        '                symbol = q.get("symbol", ["005930"])[0]',
-        '                interval = q.get("interval", ["1d"])[0]',
-        '                api_interval = "1m" if interval in ("1m", "5m", "15m", "1h") else "1d"',
-        '                count = q.get("count", ["65"])[0]',
-        '                data = toss_get("/api/v1/candles", {"symbol": symbol, "interval": api_interval, "count": count, "adjusted": "true"})',
-        '                self._send(200, data)',
-        '            elif parsed.path == "/api/fx":',
-        '                data = toss_get("/api/v1/exchange-rate")',
-        '                self._send(200, data)',
-        '            else:',
-        '                self._send(404, {"error": "Not found"})',
-        '        except Exception as e:',
-        '            print(f"[StockDiary Relay Error] {parsed.path}: {e}")',
-        '            self._send(502, {"error": str(e)})',
-        '',
-        'if __name__ == "__main__":',
-        '    print(f"[StockDiary] Toss Open API Relay running on http://127.0.0.1:{PORT}")',
-        '    ThreadingHTTPServer(("0.0.0.0", PORT), RelayHandler).serve_forever()',
+        "# toss_relay.py — StockDiary용 토스증권 공식 Open API 실시간 중계 서버 (Python 3 내장 모듈 전용)",
+        "# 실행: python toss_relay.py",
+        "import base64, gzip, html as html_lib, json, os, re, threading, time, urllib.error, urllib.parse, urllib.request, zlib",
+        "from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer",
+        "",
+        "TOSS_BASE = \"https://openapi.tossinvest.com\"",
+        "CLIENT_ID = os.environ.get(\"TOSS_CLIENT_ID\", \"여기에_발급받은_CLIENT_ID_입력\").strip()",
+        "CLIENT_SECRET = os.environ.get(\"TOSS_CLIENT_SECRET\", \"여기에_발급받은_CLIENT_SECRET_입력\").strip()",
+        "PORT = int(os.environ.get(\"PORT\", \"8787\"))",
+        "",
+        "_token_lock = threading.Lock()",
+        "_token_cache = {\"access_token\": \"\", \"expires_at\": 0}",
+        "",
+        "_catalog_lock = threading.Lock()",
+        "_catalog_state = {\"items\": [], \"by_code\": {}, \"loaded_at\": 0, \"loading\": False}",
+        "_search_cache = {}  # query_lower -> (timestamp, items)",
+        "",
+        "def _decode_body(raw, headers=None):",
+        "    if not raw:",
+        "        return \"\"",
+        "    enc = (headers.get(\"Content-Encoding\", \"\") if headers else \"\").lower()",
+        "    if \"gzip\" in enc or raw[:2] == b\"\\x1f\\x8b\":",
+        "        try:",
+        "            raw = gzip.decompress(raw)",
+        "        except Exception:",
+        "            pass",
+        "    elif \"deflate\" in enc or (len(raw) > 2 and raw[0] == 0x78):",
+        "        try:",
+        "            raw = zlib.decompress(raw)",
+        "        except Exception:",
+        "            try:",
+        "                raw = zlib.decompress(raw, -zlib.MAX_WBITS)",
+        "            except Exception:",
+        "                pass",
+        "    else:",
+        "        # 헤더 없이 압축(raw deflate)되어 내려오는 엣지 응답 자동 해제",
+        "        if raw[:1] not in (b\"{\", b\"[\", b\"<\"):",
+        "            for wbits in (16 + zlib.MAX_WBITS, zlib.MAX_WBITS, -zlib.MAX_WBITS):",
+        "                try:",
+        "                    cand = zlib.decompress(raw, wbits)",
+        "                    if cand[:1] in (b\"{\", b\"[\"):",
+        "                        raw = cand",
+        "                        break",
+        "                except Exception:",
+        "                    pass",
+        "    return raw.decode(\"utf-8\", errors=\"replace\").strip()",
+        "",
+        "def _read_http_error(e):",
+        "    try:",
+        "        detail = _decode_body(e.read(), getattr(e, \"headers\", None))",
+        "    except Exception:",
+        "        detail = \"\"",
+        "    return f\"HTTP {e.code} {e.reason}\" + (f\" | {detail}\" if detail else \"\")",
+        "",
+        "def get_access_token(force=False):",
+        "    with _token_lock:",
+        "        now = time.time()",
+        "        if not force and _token_cache[\"access_token\"] and now < _token_cache[\"expires_at\"] - 120:",
+        "            return _token_cache[\"access_token\"]",
+        "        if not CLIENT_ID or \"여기에_\" in CLIENT_ID or not CLIENT_SECRET or \"여기에_\" in CLIENT_SECRET:",
+        "            raise RuntimeError(\"CLIENT_ID 또는 CLIENT_SECRET을 실제 발급받은 키로 입력해 주세요.\")",
+        "        # 1차: 공식 폼 바디 방식 -> 실패(400/401) 시 2차: HTTP Basic 인증 헤더 방식 자동 재시도",
+        "        basic = base64.b64encode(f\"{CLIENT_ID}:{CLIENT_SECRET}\".encode(\"utf-8\")).decode(\"ascii\")",
+        "        base_hdrs = {\"Content-Type\": \"application/x-www-form-urlencoded\", \"Accept\": \"application/json\", \"Accept-Encoding\": \"identity\", \"User-Agent\": \"StockDiary-Relay/1.0\"}",
+        "        attempts = [",
+        "            (dict(base_hdrs), {\"grant_type\": \"client_credentials\", \"client_id\": CLIENT_ID, \"client_secret\": CLIENT_SECRET}),",
+        "            ({**base_hdrs, \"Authorization\": f\"Basic {basic}\"}, {\"grant_type\": \"client_credentials\"}),",
+        "        ]",
+        "        last_err = None",
+        "        for hdrs, form in attempts:",
+        "            req = urllib.request.Request(",
+        "                f\"{TOSS_BASE}/oauth2/token\",",
+        "                data=urllib.parse.urlencode(form).encode(\"utf-8\"),",
+        "                headers=hdrs,",
+        "                method=\"POST\",",
+        "            )",
+        "            try:",
+        "                with urllib.request.urlopen(req, timeout=8) as resp:",
+        "                    data = json.loads(_decode_body(resp.read(), resp.headers))",
+        "                _token_cache[\"access_token\"] = data[\"access_token\"]",
+        "                _token_cache[\"expires_at\"] = now + int(data.get(\"expires_in\", 86400))",
+        "                return _token_cache[\"access_token\"]",
+        "            except urllib.error.HTTPError as e:",
+        "                last_err = _read_http_error(e)",
+        "                if e.code in (400, 401):",
+        "                    continue",
+        "                raise RuntimeError(last_err)",
+        "        raise RuntimeError(last_err or \"토큰 발급 실패\")",
+        "",
+        "def toss_get(path, params=None):",
+        "    qs = (\"?\" + urllib.parse.urlencode(params)) if params else \"\"",
+        "    for attempt in range(2):",
+        "        token = get_access_token(force=(attempt == 1))",
+        "        req = urllib.request.Request(",
+        "            f\"{TOSS_BASE}{path}{qs}\",",
+        "            headers={\"Authorization\": f\"Bearer {token}\", \"Accept\": \"application/json\", \"Accept-Encoding\": \"identity\", \"User-Agent\": \"StockDiary-Relay/1.0\"},",
+        "        )",
+        "        try:",
+        "            with urllib.request.urlopen(req, timeout=8) as resp:",
+        "                return json.loads(_decode_body(resp.read(), resp.headers))",
+        "        except urllib.error.HTTPError as e:",
+        "            if e.code == 401 and attempt == 0:",
+        "                continue",
+        "            raise RuntimeError(_read_http_error(e))",
+        "",
+        "# -----------------------------------------------------------------------------",
+        "# 전 종목 검색 확장 엔진 (국내 KOSPI/KOSDAQ/ETF 마스터 + 국내/미국 실시간 자동완성)",
+        "# -----------------------------------------------------------------------------",
+        "def _normalize_market(raw_mkt, nation=\"\", is_etf=False):",
+        "    m = str(raw_mkt or \"\").upper().strip()",
+        "    n = str(nation or \"\").upper().strip()",
+        "    if is_etf and n in (\"\", \"KOR\", \"KR\"):",
+        "        return \"ETF\"",
+        "    if \"KOSPI\" in m or \"유가\" in raw_mkt or \"거래소\" in raw_mkt or m == \"KS\":",
+        "        return \"KOSPI\"",
+        "    if \"KOSDAQ\" in m or \"코스닥\" in raw_mkt or m == \"KQ\":",
+        "        return \"KOSDAQ\"",
+        "    if \"KONEX\" in m or \"코넥스\" in raw_mkt:",
+        "        return \"KONEX\"",
+        "    if \"ETF\" in m or \"ETN\" in m:",
+        "        return \"ETF\" if n in (\"\", \"KOR\", \"KR\") else \"NYSE\"",
+        "    if \"NASDAQ\" in m or \"나스닥\" in raw_mkt or m in (\"NMS\", \"NGM\", \"NCM\", \"NAS\", \"O\"):",
+        "        return \"NASDAQ\"",
+        "    if \"NYSE\" in m or \"뉴욕\" in raw_mkt or m in (\"NYQ\", \"NYS\", \"N\"):",
+        "        return \"NYSE\"",
+        "    if \"AMEX\" in m or \"아멕스\" in raw_mkt or m in (\"ASE\", \"AMS\", \"A\"):",
+        "        return \"AMEX\"",
+        "    if n in (\"USA\", \"US\"):",
+        "        return \"NASDAQ\"",
+        "    return \"KOSPI\"",
+        "",
+        "def _clean_symbol(code, nation=\"\"):",
+        "    c = str(code or \"\").strip().upper()",
+        "    if not c:",
+        "        return \"\"",
+        "    # Reuters/거래소 접미사 제거 (.KS, .KQ, .O, .N, .K, .A) — 단, BRK.B 같은 클래스 코드는 유지",
+        "    if c.endswith(\".KS\") or c.endswith(\".KQ\"):",
+        "        c = c[:-3]",
+        "    elif str(nation or \"\").upper() in (\"USA\", \"US\"):",
+        "        c = re.sub(r\"\\.(O|N|K|A)$\", \"\", c)",
+        "    return c",
+        "",
+        "def _load_krx_master_catalog():",
+        "    merged = {}",
+        "    hdrs = {\"User-Agent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) StockDiary/1.0\"}",
+        "    # 1) KRX KIND 상장법인 전체 목록 (코스피 / 코스닥 / 코넥스)",
+        "    kind_targets = [(\"stockMkt\", \"KOSPI\"), (\"kosdaqMkt\", \"KOSDAQ\")]",
+        "    for mkt_type, mkt_label in kind_targets:",
+        "        try:",
+        "            url = f\"https://kind.krx.co.kr/corpgeneral/corpList.do?method=download&searchType=13&marketType={mkt_type}\"",
+        "            req = urllib.request.Request(url, headers=hdrs)",
+        "            with urllib.request.urlopen(req, timeout=10) as resp:",
+        "                raw = resp.read()",
+        "            text = raw.decode(\"euc-kr\", errors=\"replace\")",
+        "            for tr in re.findall(r\"<tr[^>]*>(.*?)</tr>\", text, re.S | re.I):",
+        "                tds = re.findall(r\"<td[^>]*>(.*?)</td>\", tr, re.S | re.I)",
+        "                if len(tds) < 2:",
+        "                    continue",
+        "                name = html_lib.unescape(re.sub(r\"<[^>]+>\", \"\", tds[0])).strip()",
+        "                code = \"\"",
+        "                for cell in tds[1:4]:",
+        "                    val = re.sub(r\"<[^>]+>\", \"\", cell).strip()",
+        "                    if re.fullmatch(r\"\\d{6}\", val):",
+        "                        code = val",
+        "                        break",
+        "                if code and name:",
+        "                    merged[code] = {\"code\": code, \"name\": name, \"market\": mkt_label}",
+        "        except Exception as e:",
+        "            print(f\"[StockDiary Catalog] KRX {mkt_label} 로드 건너뜀: {e}\")",
+        "    # 2) 국내 상장 ETF 전체 목록",
+        "    try:",
+        "        req = urllib.request.Request(\"https://finance.naver.com/api/sise/etfItemList.nhn\", headers=hdrs)",
+        "        with urllib.request.urlopen(req, timeout=10) as resp:",
+        "            raw = resp.read()",
+        "        try:",
+        "            etf_json = json.loads(raw.decode(\"utf-8\"))",
+        "        except Exception:",
+        "            etf_json = json.loads(raw.decode(\"euc-kr\", errors=\"replace\"))",
+        "        items = (etf_json.get(\"result\") or {}).get(\"etfItemList\") or []",
+        "        for it in items:",
+        "            code = str(it.get(\"itemcode\") or \"\").strip()",
+        "            name = str(it.get(\"itemname\") or \"\").strip()",
+        "            if code and name:",
+        "                merged[code] = {\"code\": code, \"name\": name, \"market\": \"ETF\"}",
+        "    except Exception as e:",
+        "        print(f\"[StockDiary Catalog] ETF 로드 건너뜀: {e}\")",
+        "    if merged:",
+        "        items_list = list(merged.values())",
+        "        with _catalog_lock:",
+        "            _catalog_state[\"items\"] = items_list",
+        "            _catalog_state[\"by_code\"] = merged",
+        "            _catalog_state[\"loaded_at\"] = time.time()",
+        "        print(f\"[StockDiary Catalog] 국내 전 종목/ETF {len(items_list)}개 로드 완료\")",
+        "",
+        "def ensure_catalog_async():",
+        "    with _catalog_lock:",
+        "        now = time.time()",
+        "        if _catalog_state[\"loading\"]:",
+        "            return",
+        "        if _catalog_state[\"items\"] and now - _catalog_state[\"loaded_at\"] < 43200:",
+        "            return",
+        "        _catalog_state[\"loading\"] = True",
+        "    def _runner():",
+        "        try:",
+        "            _load_krx_master_catalog()",
+        "        finally:",
+        "            with _catalog_lock:",
+        "                _catalog_state[\"loading\"] = False",
+        "    threading.Thread(target=_runner, daemon=True).start()",
+        "",
+        "def _fetch_remote_autocomplete(query):",
+        "    results = []",
+        "    hdrs = {\"User-Agent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) StockDiary/1.0\", \"Accept\": \"application/json\", \"Accept-Encoding\": \"identity\"}",
+        "    # 국내 + 미국 주식·ETF 통합 자동완성 (한글 종목명/영문 티커/6자리 코드 모두 지원)",
+        "    try:",
+        "        url = \"https://ac.stock.naver.com/ac?q=\" + urllib.parse.quote(query) + \"&target=stock\"",
+        "        req = urllib.request.Request(url, headers=hdrs)",
+        "        with urllib.request.urlopen(req, timeout=3.5) as resp:",
+        "            data = json.loads(_decode_body(resp.read(), resp.headers))",
+        "        for it in (data.get(\"items\") or []):",
+        "            nation = str(it.get(\"nationCode\") or \"\").upper()",
+        "            if nation and nation not in (\"KOR\", \"USA\", \"KR\", \"US\"):",
+        "                continue",
+        "            raw_code = it.get(\"code\") or it.get(\"reutersCode\") or \"\"",
+        "            code = _clean_symbol(raw_code, nation)",
+        "            name = str(it.get(\"name\") or \"\").strip()",
+        "            if not code or not name:",
+        "                continue",
+        "            type_code = str(it.get(\"typeCode\") or \"\")",
+        "            type_name = str(it.get(\"typeName\") or \"\")",
+        "            is_etf = (\"ETF\" in type_code.upper()) or (\"ETF\" in type_name.upper()) or (\"ETF\" in name.upper())",
+        "            market = _normalize_market(type_code or type_name, nation, is_etf=is_etf)",
+        "            results.append({\"code\": code, \"name\": name, \"market\": market})",
+        "    except Exception as e:",
+        "        print(f\"[StockDiary Search] 원격 자동완성 오류: {e}\")",
+        "    return results",
+        "",
+        "def search_all_stocks(query, limit=20):",
+        "    q = str(query or \"\").strip()",
+        "    if not q:",
+        "        return []",
+        "    ql = q.lower()",
+        "    qu = q.upper()",
+        "    now = time.time()",
+        "    cached = _search_cache.get(ql)",
+        "    if cached and now - cached[0] < 300:",
+        "        return cached[1][:limit]",
+        "",
+        "    ensure_catalog_async()",
+        "    seen = {}",
+        "    ordered = []",
+        "",
+        "    def _add(item, score):",
+        "        code = str(item.get(\"code\") or \"\").strip().upper()",
+        "        name = str(item.get(\"name\") or \"\").strip()",
+        "        market = str(item.get(\"market\") or \"KOSPI\").strip()",
+        "        if not code or not name:",
+        "            return",
+        "        prev = seen.get(code)",
+        "        if prev is None:",
+        "            entry = {\"code\": code, \"name\": name, \"market\": market, \"_score\": score}",
+        "            seen[code] = entry",
+        "            ordered.append(entry)",
+        "        else:",
+        "            if score < prev[\"_score\"]:",
+        "                prev[\"_score\"] = score",
+        "            if prev[\"market\"] == \"KOSPI\" and market != \"KOSPI\":",
+        "                prev[\"market\"] = market",
+        "",
+        "    # 1) 원격 통합 검색 (국내 + 미국 주식/ETF)",
+        "    for idx, it in enumerate(_fetch_remote_autocomplete(q)):",
+        "        c = it[\"code\"].lower()",
+        "        n = it[\"name\"].lower()",
+        "        sc = 10 + idx",
+        "        if c == ql or n == ql:",
+        "            sc = 0",
+        "        elif c.startswith(ql) or n.startswith(ql):",
+        "            sc = 3 + idx * 0.1",
+        "        _add(it, sc)",
+        "",
+        "    # 2) 로컬 캐시 KRX 전 종목/ETF 검색",
+        "    with _catalog_lock:",
+        "        catalog_items = list(_catalog_state[\"items\"])",
+        "    for it in catalog_items:",
+        "        c = it[\"code\"].lower()",
+        "        n = it[\"name\"].lower()",
+        "        if ql in c or ql in n:",
+        "            if c == ql or n == ql:",
+        "                sc = 1",
+        "            elif n.startswith(ql) or c.startswith(ql):",
+        "                sc = 4",
+        "            else:",
+        "                sc = 25",
+        "            _add(it, sc)",
+        "",
+        "    # 3) 영문 티커 또는 6자리 코드 직접 입력 시 토스 API 시세 존재 여부로 검증",
+        "    is_kr_code = bool(re.fullmatch(r\"\\d{6}\", qu))",
+        "    is_us_ticker = bool(re.fullmatch(r\"[A-Z][A-Z0-9.\\-]{0,7}\", qu))",
+        "    if (is_kr_code or is_us_ticker) and qu not in seen:",
+        "        try:",
+        "            pdata = toss_get(\"/api/v1/prices\", {\"symbols\": qu})",
+        "            payload = pdata.get(\"result\", pdata) if isinstance(pdata, dict) else pdata",
+        "            found_item = None",
+        "            if isinstance(payload, list) and payload:",
+        "                found_item = payload[0]",
+        "            elif isinstance(payload, dict):",
+        "                arr = payload.get(\"prices\") or payload.get(\"data\") or payload.get(\"items\")",
+        "                if isinstance(arr, list) and arr:",
+        "                    found_item = arr[0]",
+        "                elif qu in payload and isinstance(payload[qu], dict):",
+        "                    found_item = payload[qu]",
+        "            if isinstance(found_item, dict):",
+        "                nm = str(found_item.get(\"name\") or found_item.get(\"stockName\") or found_item.get(\"korName\") or qu).strip()",
+        "                mkt = _normalize_market(found_item.get(\"market\") or found_item.get(\"exchange\") or \"\", \"KOR\" if is_kr_code else \"USA\")",
+        "                _add({\"code\": qu, \"name\": nm, \"market\": mkt}, 2)",
+        "        except Exception:",
+        "            pass",
+        "",
+        "    ordered.sort(key=lambda x: (x[\"_score\"], len(x[\"name\"]), x[\"code\"]))",
+        "    clean_list = [{\"code\": x[\"code\"], \"name\": x[\"name\"], \"market\": x[\"market\"]} for x in ordered[:max(limit, 30)]]",
+        "    if len(_search_cache) > 500:",
+        "        _search_cache.clear()",
+        "    _search_cache[ql] = (now, clean_list)",
+        "    return clean_list[:limit]",
+        "",
+        "class RelayHandler(BaseHTTPRequestHandler):",
+        "    def _send(self, code, payload):",
+        "        raw = json.dumps(payload, ensure_ascii=False).encode(\"utf-8\")",
+        "        origin = self.headers.get(\"Origin\") or \"*\"",
+        "        self.send_response(code)",
+        "        self.send_header(\"Content-Type\", \"application/json; charset=utf-8\")",
+        "        self.send_header(\"Access-Control-Allow-Origin\", origin)",
+        "        self.send_header(\"Vary\", \"Origin\")",
+        "        self.send_header(\"Access-Control-Allow-Methods\", \"GET, OPTIONS\")",
+        "        self.send_header(\"Access-Control-Allow-Headers\", \"Content-Type, Authorization\")",
+        "        self.send_header(\"Access-Control-Allow-Private-Network\", \"true\")",
+        "        self.send_header(\"Access-Control-Max-Age\", \"86400\")",
+        "        self.end_headers()",
+        "        self.wfile.write(raw)",
+        "",
+        "    def do_OPTIONS(self):",
+        "        self._send(200, {\"ok\": True})",
+        "",
+        "    def do_GET(self):",
+        "        parsed = urllib.parse.urlparse(self.path)",
+        "        q = urllib.parse.parse_qs(parsed.query)",
+        "        try:",
+        "            if parsed.path == \"/health\":",
+        "                with _catalog_lock:",
+        "                    cat_cnt = len(_catalog_state[\"items\"])",
+        "                self._send(200, {\"ok\": True, \"provider\": \"toss-open-api\", \"search\": True, \"catalogCount\": cat_cnt})",
+        "            elif parsed.path == \"/api/search\":",
+        "                keyword = q.get(\"q\", [\"\"])[0]",
+        "                try:",
+        "                    limit = min(50, max(1, int(q.get(\"limit\", [\"20\"])[0])))",
+        "                except Exception:",
+        "                    limit = 20",
+        "                items = search_all_stocks(keyword, limit=limit)",
+        "                with _catalog_lock:",
+        "                    cat_cnt = len(_catalog_state[\"items\"])",
+        "                self._send(200, {\"ok\": True, \"query\": keyword, \"items\": items, \"catalogCount\": cat_cnt})",
+        "            elif parsed.path == \"/api/prices\":",
+        "                symbols = q.get(\"symbols\", [\"\"])[0]",
+        "                data = toss_get(\"/api/v1/prices\", {\"symbols\": symbols})",
+        "                self._send(200, data)",
+        "            elif parsed.path == \"/api/candles\":",
+        "                symbol = q.get(\"symbol\", [\"005930\"])[0]",
+        "                interval = q.get(\"interval\", [\"1d\"])[0]",
+        "                api_interval = \"1m\" if interval in (\"1m\", \"5m\", \"15m\", \"1h\") else \"1d\"",
+        "                count = q.get(\"count\", [\"65\"])[0]",
+        "                data = toss_get(\"/api/v1/candles\", {\"symbol\": symbol, \"interval\": api_interval, \"count\": count, \"adjusted\": \"true\"})",
+        "                self._send(200, data)",
+        "            elif parsed.path == \"/api/fx\":",
+        "                data = toss_get(\"/api/v1/exchange-rate\")",
+        "                self._send(200, data)",
+        "            else:",
+        "                self._send(404, {\"error\": \"Not found\"})",
+        "        except Exception as e:",
+        "            print(f\"[StockDiary Relay Error] {parsed.path}: {e}\")",
+        "            self._send(502, {\"error\": str(e)})",
+        "",
+        "if __name__ == \"__main__\":",
+        "    ensure_catalog_async()",
+        "    print(f\"[StockDiary] Toss Open API Relay running on http://127.0.0.1:{PORT}\")",
+        "    print(\"[StockDiary] Endpoints: /health, /api/search, /api/prices, /api/candles, /api/fx\")",
+        "    ThreadingHTTPServer((\"0.0.0.0\", PORT), RelayHandler).serve_forever()",
       ].join('\n');
 
       // =========================================================================
@@ -1258,6 +1508,10 @@
       function getAllKnownStocks() {
         const map = new Map();
         BUILTIN_STOCKS.forEach(s => map.set(s.code.toUpperCase(), s));
+        Object.values(remoteStockCache).forEach(s => {
+          const k = String(s.code).toUpperCase();
+          if (!map.has(k)) map.set(k, s);
+        });
         (state.customStocks || []).forEach(s => map.set(String(s.code).toUpperCase(), s));
         (state.trades || []).forEach(t => {
           const k = String(t.code).toUpperCase();
@@ -1328,7 +1582,8 @@
             fxRate: 1380,
             manualPrices: {},
             customDividends: {},
-            tossApi: { enabled: false, relayUrl: 'http://localhost:8787', pollSec: 10 },
+            hiddenChartChips: [],
+            tossApi: { enabled: false, relayUrl: 'http://localhost:8787', pollSec: 10, pollSecV10: true },
           },
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),
@@ -1361,10 +1616,14 @@
           fxRate: (doc.settings && Number(doc.settings.fxRate)) || 1380,
           manualPrices: (doc.settings && doc.settings.manualPrices) ? { ...doc.settings.manualPrices } : {},
           customDividends: (doc.settings && doc.settings.customDividends) ? JSON.parse(JSON.stringify(doc.settings.customDividends)) : {},
+          hiddenChartChips: (doc.settings && Array.isArray(doc.settings.hiddenChartChips)) ? [...doc.settings.hiddenChartChips] : [],
           tossApi: {
             enabled: Boolean(savedToss.enabled),
             relayUrl: String(savedToss.relayUrl || 'http://localhost:8787').replace(/\/+$/, ''),
-            pollSec: Number(savedToss.pollSec != null ? savedToss.pollSec : 10),
+            pollSec: (savedToss.pollSec == null || (!savedToss.pollSecV10 && Number(savedToss.pollSec) === 15))
+              ? 10
+              : Number(savedToss.pollSec),
+            pollSecV10: true,
           },
         };
         const fxInput = document.getElementById('fx-rate-input');
@@ -1538,23 +1797,141 @@
       function updateTossStatusBadge() {
         const dot = document.getElementById('toss-status-dot');
         const label = document.getElementById('toss-status-label');
-        const chartBtnDot = document.getElementById('chart-btn-dot');
+        const navBtn = document.getElementById('nav-toss-live-btn');
+        const navDot = document.getElementById('nav-toss-live-dot');
+        const navLabel = document.getElementById('nav-toss-live-label');
         const cfg = state.settings.tossApi || {};
+        const isLive = Boolean(cfg.enabled && state.tossConnected);
 
         if (!cfg.enabled) {
           if (dot) dot.className = 'w-2 h-2 rounded-full bg-slate-500';
           if (label) label.textContent = '토스 API';
-          if (chartBtnDot) chartBtnDot.className = 'w-1.5 h-1.5 rounded-full bg-sky-200';
         } else if (state.tossConnected) {
           if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
           if (label) label.textContent = '토스 LIVE';
-          if (chartBtnDot) chartBtnDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse';
         } else {
           if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400';
           if (label) label.textContent = '토스 대기';
-          if (chartBtnDot) chartBtnDot.className = 'w-1.5 h-1.5 rounded-full bg-amber-300';
+        }
+
+        if (navBtn && navDot && navLabel) {
+          if (isLive) {
+            navBtn.className = 'px-2.5 sm:px-3 py-1.5 text-xs font-extrabold text-emerald-300 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 rounded-xl cursor-pointer transition-colors inline-flex items-center gap-1.5';
+            navDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+            navLabel.textContent = '토스 LIVE';
+            const pSec = Number(cfg.pollSec) || 0;
+            navBtn.title = `토스 API 실시간 연결 중 (${pSec >= 5 ? pSec + '초 자동갱신' : '수동갱신'}${state.tossLastSync ? ' · 최근: ' + state.tossLastSync : ''}) — 클릭하여 즉시 갱신`;
+          } else {
+            navBtn.className = 'px-2.5 sm:px-3 py-1.5 text-xs font-bold text-slate-400 bg-desk-card hover:bg-desk-hover border border-desk-border rounded-xl cursor-pointer transition-colors inline-flex items-center gap-1.5';
+            navDot.className = 'w-2 h-2 rounded-full bg-slate-500';
+            navLabel.textContent = '토스 OFF';
+            navBtn.title = '토스 API 미연결 상태 — 클릭하여 연결 상태 재확인';
+          }
         }
       }
+
+      async function checkTossConnection(showFeedback = false) {
+        const cfg = state.settings.tossApi || {};
+        const base = getTossRelayBase();
+        if (!cfg.enabled || !base) {
+          state.tossConnected = false;
+          updateTossStatusBadge();
+          if (showFeedback) showToast('토스 OFF — 실시간 시세 연동이 꺼져 있습니다.');
+          return false;
+        }
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 3500);
+        try {
+          const res = await fetch(`${base}/health`, { signal: ctrl.signal });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          if (data && data.ok) {
+            state.tossConnected = true;
+            state.tossSearchSupported = Boolean(data.search);
+            state.tossCatalogCount = Number(data.catalogCount) || 0;
+            state.tossLastSync = new Date().toLocaleTimeString('ko-KR');
+            updateTossStatusBadge();
+            if (showFeedback) {
+              await refreshPricesSmart(true);
+              const searchMsg = state.tossSearchSupported ? ' · 전 종목 검색 활성' : '';
+              showToast(`토스 LIVE 연결됨${searchMsg} — 실시간 시세가 반영되었습니다.`);
+            }
+            return true;
+          }
+          throw new Error('Invalid health response');
+        } catch (_e) {
+          state.tossConnected = false;
+          updateTossStatusBadge();
+          if (showFeedback) showToast('토스 OFF — 토스 API 중계 서버에 연결할 수 없습니다.');
+          return false;
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      async function fetchTossStockSearch(query, limit = 20) {
+        const cfg = state.settings.tossApi || {};
+        const base = getTossRelayBase();
+        const q = String(query || '').trim();
+        if (!cfg.enabled || !base || !q) return { ok: false, items: [] };
+
+        const ql = q.toLowerCase();
+        const cached = stockSearchCache[ql];
+        if (cached && Date.now() - cached.ts < 180000) {
+          return { ok: true, items: cached.items.slice(0, limit) };
+        }
+
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 4500);
+        try {
+          const res = await fetch(`${base}/api/search?q=${encodeURIComponent(q)}&limit=${limit}`, { signal: ctrl.signal });
+          if (res.status === 404) {
+            state.tossSearchSupported = false;
+            return { ok: false, legacyRelay: true, items: [] };
+          }
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          const rawItems = Array.isArray(data && data.items) ? data.items : [];
+          const items = rawItems.map(it => {
+            const code = String(it.code || '').trim().toUpperCase();
+            const name = String(it.name || code).trim();
+            const market = String(it.market || 'KOSPI').trim();
+            return { code, name, market, basePrice: isUSDMarket(market) ? 100 : 50000 };
+          }).filter(it => it.code && it.name);
+
+          items.forEach(it => {
+            remoteStockCache[it.code] = it;
+          });
+          state.tossConnected = true;
+          state.tossSearchSupported = true;
+          if (data && data.catalogCount) state.tossCatalogCount = Number(data.catalogCount) || 0;
+          updateTossStatusBadge();
+
+          stockSearchCache[ql] = { ts: Date.now(), items };
+          return { ok: true, items };
+        } catch (_e) {
+          return { ok: false, items: [] };
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      function rememberCustomStockIfNew(stock) {
+        if (!stock || !stock.code) return;
+        const k = String(stock.code).toUpperCase();
+        remoteStockCache[k] = stock;
+        const isBuiltin = BUILTIN_STOCKS.some(b => b.code.toUpperCase() === k);
+        if (!isBuiltin && !state.customStocks.some(x => String(x.code).toUpperCase() === k)) {
+          state.customStocks.push({
+            code: stock.code,
+            name: stock.name,
+            market: stock.market || 'KOSPI',
+            basePrice: stock.basePrice || (isUSDMarket(stock.market) ? 100 : 50000),
+          });
+          saveCurrentDiary();
+        }
+      }
+
       async function fetchTossCandles(code, interval = '1d') {
         const base = getTossRelayBase();
         const key = String(code || '').toUpperCase();
@@ -1760,6 +2137,7 @@
       }
 
       async function refreshPricesSmart(silent = false) {
+        if (isTossRefreshing) return;
         const ledger = computeLedger(state.trades);
         const list = Object.values(ledger.holdings);
         const codes = list.map(h => h.code);
@@ -1775,14 +2153,19 @@
           if (!silent) showToast('실시간 시세 연동이 비활성화되어 현재 기준가를 유지합니다.');
           return;
         }
-        if (!silent) showToast('실시간 시세를 갱신하는 중...');
-        const okToss = await fetchTossPricesBatch(codes);
-        if (state.chartVisible && state.chartCode) {
-          await fetchTossCandles(state.chartCode, state.chartInterval);
-        }
-        renderAll();
-        if (!silent) {
-          showToast(okToss > 0 ? `실시간 시세 반영 완료 (${okToss}종목)` : '시세 서버 응답 없음 — 현재 기준가를 유지합니다.');
+        isTossRefreshing = true;
+        try {
+          if (!silent) showToast('실시간 시세를 갱신하는 중...');
+          const okToss = await fetchTossPricesBatch(codes);
+          if (state.chartVisible && state.chartCode) {
+            await fetchTossCandles(state.chartCode, state.chartInterval);
+          }
+          renderAll();
+          if (!silent) {
+            showToast(okToss > 0 ? `실시간 시세 반영 완료 (${okToss}종목)` : '시세 서버 응답 없음 — 현재 기준가를 유지합니다.');
+          }
+        } finally {
+          isTossRefreshing = false;
         }
       }
 
@@ -1793,11 +2176,22 @@
         }
         updateTossStatusBadge();
         const cfg = state.settings.tossApi || {};
-        if (cfg.enabled && cfg.relayUrl && Number(cfg.pollSec) >= 5) {
-          refreshPricesSmart(true);
-          tossPollTimer = setInterval(() => {
-            if (!document.hidden) refreshPricesSmart(true);
-          }, Number(cfg.pollSec) * 1000);
+        if (cfg.enabled && cfg.relayUrl) {
+          checkTossConnection(false).then(ok => {
+            if (ok) refreshPricesSmart(true);
+          });
+          if (Number(cfg.pollSec) >= 5) {
+            tossPollTimer = setInterval(() => {
+              if (!document.hidden) {
+                const ledger = computeLedger(state.trades);
+                if (Object.keys(ledger.holdings).length > 0 || state.chartVisible) {
+                  refreshPricesSmart(true);
+                } else {
+                  checkTossConnection(false);
+                }
+              }
+            }, Number(cfg.pollSec) * 1000);
+          }
         }
       }
 
@@ -2667,31 +3061,160 @@
         setFormType('buy');
       }
 
-      function renderAutocomplete(query) {
-        const box = document.getElementById('stock-autocomplete');
-        const q = String(query || '').trim().toLowerCase();
-        if (!q) { box.classList.add('hidden'); return; }
-        const matches = getAllKnownStocks().filter(s =>
-          s.name.toLowerCase().includes(q) || s.code.toLowerCase().includes(q)
-        ).slice(0, 8);
+      function buildAutocompleteHtml(query, localMatches, remoteItems, statusMode) {
+        const merged = [];
+        const seen = new Set();
+        const addItem = (s, isRemote) => {
+          const k = String(s.code || '').toUpperCase();
+          if (!k || seen.has(k)) return;
+          seen.add(k);
+          merged.push({ ...s, _remote: isRemote });
+        };
 
-        let html = matches.map(s => `
-          <button type="button" data-ac-code="${escapeHtml(s.code)}" class="w-full px-3 py-2 text-left hover:bg-desk-hover flex items-center justify-between text-xs cursor-pointer">
-            <span class="font-bold text-white">${escapeHtml(s.name)}</span>
-            <span class="text-[11px] font-mono text-desk-muted">${escapeHtml(s.code)} · ${escapeHtml(s.market)}</span>
+        // 원격 전 종목 검색 결과가 있으면 정확 일치 우선으로 병합
+        const ql = String(query || '').trim().toLowerCase();
+        (localMatches || []).forEach(s => {
+          if (s.code.toLowerCase() === ql || s.name.toLowerCase() === ql) addItem(s, false);
+        });
+        (remoteItems || []).forEach(s => addItem(s, true));
+        (localMatches || []).forEach(s => addItem(s, false));
+
+        const topList = merged.slice(0, 20);
+        let headerHtml = '';
+        if (statusMode === 'loading') {
+          headerHtml = `<div class="px-3 py-1.5 bg-[#0e131d] text-[10px] font-bold text-emerald-300 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span><span>토스 중계 서버에서 전 종목 검색 중...</span></div>`;
+        } else if (statusMode === 'live') {
+          headerHtml = `<div class="px-3 py-1.5 bg-[#0e131d] text-[10px] font-bold text-emerald-300 flex items-center justify-between"><span>● 국내·미국 전 종목 검색 결과 (${topList.length}건)</span><span class="text-desk-muted">토스 LIVE</span></div>`;
+        } else if (statusMode === 'legacy') {
+          headerHtml = `<div class="px-3 py-1.5 bg-amber-500/10 text-[10px] font-semibold text-amber-200">어드민 → 토스 API의 최신 toss_relay.py로 교체하면 전 종목 검색이 활성화됩니다.</div>`;
+        }
+
+        let html = headerHtml + topList.map(s => `
+          <button type="button" data-ac-code="${escapeHtml(s.code)}" data-ac-name="${escapeHtml(s.name)}" data-ac-market="${escapeHtml(s.market)}" class="w-full px-3 py-2 text-left hover:bg-desk-hover flex items-center justify-between gap-2 text-xs cursor-pointer">
+            <span class="font-bold text-white truncate">${escapeHtml(s.name)}</span>
+            <span class="text-[11px] font-mono text-desk-muted shrink-0">${escapeHtml(s.code)} · ${escapeHtml(s.market)}</span>
           </button>
         `).join('');
 
-        // 직접 등록 옵션
-        const upperQ = query.trim().toUpperCase();
+        // 직접 등록 옵션 (목록에 없는 경우에도 수동 입력 지원)
+        const trimmed = String(query || '').trim();
+        const upperQ = trimmed.toUpperCase();
         const isUsGuess = /^[A-Z.\-]{1,8}$/.test(upperQ);
         html += `
-          <button type="button" data-ac-custom="${escapeHtml(query.trim())}" class="w-full px-3 py-2 text-left bg-blue-500/10 hover:bg-blue-500/20 text-xs text-blue-300 font-bold cursor-pointer">
-            + '${escapeHtml(query.trim())}' 새 종목으로 바로 입력 (${isUsGuess ? 'NASDAQ' : 'KOSPI'})
+          <button type="button" data-ac-custom="${escapeHtml(trimmed)}" class="w-full px-3 py-2 text-left bg-blue-500/10 hover:bg-blue-500/20 text-xs text-blue-300 font-bold cursor-pointer">
+            + '${escapeHtml(trimmed)}' 새 종목으로 바로 입력 (${isUsGuess ? 'NASDAQ' : 'KOSPI'})
           </button>
         `;
-        box.innerHTML = html;
+        return html;
+      }
+
+      function renderAutocomplete(query) {
+        const box = document.getElementById('stock-autocomplete');
+        const raw = String(query || '').trim();
+        const q = raw.toLowerCase();
+        if (acSearchTimer) { clearTimeout(acSearchTimer); acSearchTimer = null; }
+        if (!q) { box.classList.add('hidden'); return; }
+
+        const localMatches = getAllKnownStocks().filter(s =>
+          s.name.toLowerCase().includes(q) || s.code.toLowerCase().includes(q)
+        ).slice(0, 12);
+
+        const cfg = state.settings.tossApi || {};
+        const canRemote = Boolean(cfg.enabled && getTossRelayBase());
+
+        if (!canRemote) {
+          box.innerHTML = buildAutocompleteHtml(raw, localMatches, [], 'local');
+          box.classList.remove('hidden');
+          return;
+        }
+
+        // 캐시에 이미 있으면 즉시 반영
+        const cached = stockSearchCache[q];
+        if (cached && Date.now() - cached.ts < 180000) {
+          box.innerHTML = buildAutocompleteHtml(raw, localMatches, cached.items, 'live');
+          box.classList.remove('hidden');
+          return;
+        }
+
+        // 먼저 로컬 매칭 + 검색 중 표시
+        box.innerHTML = buildAutocompleteHtml(raw, localMatches, [], 'loading');
         box.classList.remove('hidden');
+
+        const seq = ++acSearchSeq;
+        acSearchTimer = setTimeout(async () => {
+          const res = await fetchTossStockSearch(raw, 20);
+          if (seq !== acSearchSeq) return;
+          const curVal = (document.getElementById('trade-stock-input').value || '').trim().toLowerCase();
+          if (curVal !== q) return;
+          if (res.legacyRelay) {
+            box.innerHTML = buildAutocompleteHtml(raw, localMatches, [], 'legacy');
+          } else if (res.ok) {
+            box.innerHTML = buildAutocompleteHtml(raw, localMatches, res.items, 'live');
+          } else {
+            box.innerHTML = buildAutocompleteHtml(raw, localMatches, [], 'local');
+          }
+          box.classList.remove('hidden');
+        }, 180);
+      }
+
+      function renderChartAutocomplete(query) {
+        const box = document.getElementById('chart-stock-autocomplete');
+        if (!box) return;
+        const raw = String(query || '').trim();
+        const q = raw.toLowerCase();
+        if (chartAcTimer) { clearTimeout(chartAcTimer); chartAcTimer = null; }
+        if (!q) { box.classList.add('hidden'); return; }
+
+        const localMatches = getAllKnownStocks().filter(s =>
+          s.name.toLowerCase().includes(q) || s.code.toLowerCase().includes(q)
+        ).slice(0, 10);
+
+        const renderList = (items, loading, isLive) => {
+          const merged = [];
+          const seen = new Set();
+          (items || []).forEach(s => {
+            const k = String(s.code).toUpperCase();
+            if (!seen.has(k)) { seen.add(k); merged.push(s); }
+          });
+          localMatches.forEach(s => {
+            const k = String(s.code).toUpperCase();
+            if (!seen.has(k)) { seen.add(k); merged.push(s); }
+          });
+          let head = '';
+          if (loading) head = `<div class="px-2.5 py-1.5 bg-[#0e131d] text-[10px] font-bold text-emerald-300">전 종목 검색 중...</div>`;
+          else if (isLive) head = `<div class="px-2.5 py-1.5 bg-[#0e131d] text-[10px] font-bold text-emerald-300">● 전 종목 검색 (${merged.length}건)</div>`;
+          if (!merged.length && !loading) {
+            box.classList.add('hidden');
+            return;
+          }
+          box.innerHTML = head + merged.slice(0, 15).map(s => `
+            <button type="button" data-chart-ac-code="${escapeHtml(s.code)}" data-chart-ac-name="${escapeHtml(s.name)}" data-chart-ac-market="${escapeHtml(s.market)}" class="w-full px-2.5 py-2 text-left hover:bg-desk-hover flex items-center justify-between gap-2 text-[11px] cursor-pointer">
+              <span class="font-bold text-white truncate">${escapeHtml(s.name)}</span>
+              <span class="text-[10px] font-mono text-desk-muted shrink-0">${escapeHtml(s.code)} · ${escapeHtml(s.market)}</span>
+            </button>
+          `).join('');
+          box.classList.remove('hidden');
+        };
+
+        const cfg = state.settings.tossApi || {};
+        if (!cfg.enabled || !getTossRelayBase()) {
+          renderList([], false, false);
+          return;
+        }
+        const cached = stockSearchCache[q];
+        if (cached && Date.now() - cached.ts < 180000) {
+          renderList(cached.items, false, true);
+          return;
+        }
+        renderList([], true, false);
+        const seq = ++chartAcSeq;
+        chartAcTimer = setTimeout(async () => {
+          const res = await fetchTossStockSearch(raw, 15);
+          if (seq !== chartAcSeq) return;
+          const curVal = (document.getElementById('chart-stock-search').value || '').trim().toLowerCase();
+          if (curVal !== q) return;
+          renderList(res.ok ? res.items : [], false, Boolean(res.ok));
+        }, 180);
       }
 
       // =========================================================================
@@ -2703,8 +3226,6 @@
 
         document.getElementById('chart-collapsed-banner').classList.toggle('hidden', state.chartVisible);
         document.getElementById('chart-studio-section').classList.toggle('hidden', !state.chartVisible);
-        const navLabel = document.getElementById('btn-toggle-chart-label');
-        if (navLabel) navLabel.textContent = state.chartVisible ? '차트 연동 끄기' : '차트 연동 켜기';
 
         if (state.chartVisible) {
           updateTossStatusBadge();
@@ -2724,7 +3245,9 @@
         document.getElementById('chart-active-title').textContent = `${stock.name} (${stock.code})`;
         document.getElementById('chart-live-price').textContent = formatPrice(pInfo.price, stock.market);
 
-        const srcLabel = tossCandleEntry ? `● 토스 LIVE (${state.chartInterval})` : `${pInfo.source} 차트 (${state.chartInterval})`;
+        const pollSec = Number((state.settings.tossApi && state.settings.tossApi.pollSec) || 0);
+        const pollTag = pollSec >= 5 ? ` ${pollSec}s` : '';
+        const srcLabel = tossCandleEntry ? `● 토스 LIVE (${state.chartInterval}${pollTag})` : `${pInfo.source} 차트 (${state.chartInterval})`;
         const srcBadge = document.getElementById('chart-source-badge');
         srcBadge.textContent = srcLabel;
         srcBadge.className = tossCandleEntry
@@ -2737,15 +3260,28 @@
           btn.className = `chart-interval-btn px-2 py-1 rounded-lg cursor-pointer transition-colors ${active ? 'bg-sky-600 text-white' : 'text-desk-muted hover:text-white'}`;
         });
 
-        // 빠른 전환 칩 (보유 종목 우선 + 기본 대표 종목)
+        // 빠른 전환 칩 (보유 종목 우선 + 기본 대표 종목, X 버튼으로 직접 삭제 가능)
+        const hiddenSet = new Set((state.settings.hiddenChartChips || []).map(c => String(c).toUpperCase()));
         const heldCodes = Object.keys(ledger.holdings);
-        const chipCodes = [...new Set([state.chartCode.toUpperCase(), ...heldCodes, '005930', '000660', '360750', 'AAPL', 'NVDA', 'TSLA'])].slice(0, 10);
-        document.getElementById('chart-quick-chips').innerHTML = chipCodes.map(c => {
-          const s = findStockInfo(c);
-          if (!s) return '';
-          const active = s.code.toUpperCase() === state.chartCode.toUpperCase();
-          return `<button type="button" data-chart-chip="${escapeHtml(s.code)}" class="px-2.5 py-1 rounded-lg font-bold whitespace-nowrap cursor-pointer border ${active ? 'bg-sky-600 border-sky-500 text-white' : 'bg-desk-card border-desk-border text-desk-muted hover:text-white'}">${escapeHtml(s.name)}</button>`;
-        }).join('');
+        const allChipCodes = [...new Set([state.chartCode.toUpperCase(), ...heldCodes, '005930', '000660', '360750', 'AAPL', 'NVDA', 'TSLA'])];
+        const chipCodes = allChipCodes.filter(c => !hiddenSet.has(String(c).toUpperCase())).slice(0, 10);
+        const chipsContainer = document.getElementById('chart-quick-chips');
+        if (!chipCodes.length) {
+          chipsContainer.innerHTML = `<span class="text-desk-muted text-[10px]">표시할 검색 내역이 없습니다. 위 검색창에서 종목을 조회해 보세요.</span>`;
+        } else {
+          chipsContainer.innerHTML = chipCodes.map(c => {
+            const s = findStockInfo(c);
+            if (!s) return '';
+            const codeUpper = String(s.code).toUpperCase();
+            const active = codeUpper === state.chartCode.toUpperCase();
+            return `
+              <div class="inline-flex items-center rounded-lg border whitespace-nowrap transition-colors ${active ? 'bg-sky-600 border-sky-500 text-white' : 'bg-desk-card border-desk-border text-desk-muted hover:text-white'}">
+                <button type="button" data-chart-chip="${escapeHtml(s.code)}" class="pl-2.5 pr-1.5 py-1 font-bold cursor-pointer">${escapeHtml(s.name)}</button>
+                <button type="button" data-chart-chip-del="${escapeHtml(s.code)}" class="pr-2 pl-0.5 py-1 text-[10px] leading-none opacity-70 hover:opacity-100 hover:text-rose-300 cursor-pointer" title="목록에서 삭제">✕</button>
+              </div>
+            `;
+          }).join('');
+        }
 
         drawStockCanvas(stock, ledger);
       }
@@ -3636,6 +4172,8 @@
           if (!ymPop.contains(e.target) && e.target.id !== 'btn-ym-picker') ymPop.classList.add('hidden');
           const ac = document.getElementById('stock-autocomplete');
           if (!ac.contains(e.target) && e.target.id !== 'trade-stock-input') ac.classList.add('hidden');
+          const cac = document.getElementById('chart-stock-autocomplete');
+          if (cac && !cac.contains(e.target) && e.target.id !== 'chart-stock-search') cac.classList.add('hidden');
         });
 
         // 캘린더 필터 & 날짜 클릭
@@ -3706,9 +4244,21 @@
         document.getElementById('stock-autocomplete').addEventListener('click', (e) => {
           const item = e.target.closest('[data-ac-code]');
           if (item) {
-            const s = findStockInfo(item.dataset.acCode);
-            if (s) setSelectedStock(s);
+            const code = item.dataset.acCode;
+            const s = findStockInfo(code) || {
+              code,
+              name: item.dataset.acName || code,
+              market: item.dataset.acMarket || 'KOSPI',
+              basePrice: isUSDMarket(item.dataset.acMarket) ? 100 : 50000,
+            };
+            rememberCustomStockIfNew(s);
+            setSelectedStock(s);
             document.getElementById('stock-autocomplete').classList.add('hidden');
+            // 토스 API 연결 시 선택한 종목의 실시간 현재가 미리 불러오기
+            const tossCfg = state.settings.tossApi || {};
+            if (tossCfg.enabled && getTossRelayBase()) {
+              fetchTossPricesBatch([s.code]);
+            }
             return;
           }
           const custom = e.target.closest('[data-ac-custom]');
@@ -3717,10 +4267,7 @@
             const upper = raw.toUpperCase();
             const isUs = /^[A-Z.\-]{1,8}$/.test(upper);
             const s = { code: isUs ? upper : raw.replace(/\s+/g, '').slice(0, 10), name: raw, market: isUs ? 'NASDAQ' : 'KOSPI', basePrice: isUs ? 100 : 50000 };
-            if (!state.customStocks.some(x => x.code.toUpperCase() === s.code.toUpperCase())) {
-              state.customStocks.push(s);
-              saveCurrentDiary();
-            }
+            rememberCustomStockIfNew(s);
             setSelectedStock(s);
             document.getElementById('stock-autocomplete').classList.add('hidden');
           }
@@ -3747,7 +4294,7 @@
         document.getElementById('trade-price').addEventListener('input', updateSellPreview);
         document.getElementById('btn-cancel-edit').addEventListener('click', resetTradeForm);
 
-        document.getElementById('trade-form').addEventListener('submit', (e) => {
+        document.getElementById('trade-form').addEventListener('submit', async (e) => {
           e.preventDefault();
           if (isCurrentUserSuspended()) { showToast('작성이 제한된 상태입니다.'); return; }
 
@@ -3755,11 +4302,22 @@
           const rawInput = document.getElementById('trade-stock-input').value.trim();
           if (!stock && rawInput) {
             const found = getAllKnownStocks().find(s => s.name.toLowerCase() === rawInput.toLowerCase() || s.code.toLowerCase() === rawInput.toLowerCase());
-            if (found) stock = found;
-            else {
-              const isUs = /^[A-Z.\-]{1,8}$/.test(rawInput.toUpperCase());
-              stock = { code: isUs ? rawInput.toUpperCase() : rawInput.replace(/\s+/g, '').slice(0, 10), name: rawInput, market: isUs ? 'NASDAQ' : 'KOSPI' };
-              state.customStocks.push(stock);
+            if (found) {
+              stock = found;
+            } else {
+              // 토스 중계 서버가 켜져 있으면 미등록 종목도 자동으로 코드/시장 조회
+              const tossCfg = state.settings.tossApi || {};
+              if (tossCfg.enabled && getTossRelayBase()) {
+                const res = await fetchTossStockSearch(rawInput, 5);
+                if (res.ok && res.items.length) {
+                  const exact = res.items.find(x => x.name.toLowerCase() === rawInput.toLowerCase() || x.code.toLowerCase() === rawInput.toLowerCase());
+                  stock = exact || res.items[0];
+                }
+              }
+              if (!stock) {
+                const isUs = /^[A-Z.\-]{1,8}$/.test(rawInput.toUpperCase());
+                stock = { code: isUs ? rawInput.toUpperCase() : rawInput.replace(/\s+/g, '').slice(0, 10), name: rawInput, market: isUs ? 'NASDAQ' : 'KOSPI' };
+              }
             }
           }
           const qty = Number(document.getElementById('trade-qty').value);
@@ -3769,6 +4327,7 @@
           if (!stock) { showToast('종목명 또는 코드를 입력해 주세요.'); return; }
           if (!(qty > 0) || !(price > 0)) { showToast('수량과 단가를 올바르게 입력해 주세요.'); return; }
 
+          rememberCustomStockIfNew(stock);
           const editId = document.getElementById('trade-edit-id').value;
           if (editId) {
             const idx = state.trades.findIndex(t => t.id === editId);
@@ -3794,6 +4353,13 @@
           saveCurrentDiary();
           resetTradeForm();
           renderAll();
+
+          // 토스 API 연결 시 추가된 종목의 실시간 현재가 바로 반영
+          const tossCfg = state.settings.tossApi || {};
+          if (tossCfg.enabled && getTossRelayBase()) {
+            const ok = await fetchTossPricesBatch([stock.code]);
+            if (ok > 0) renderAll();
+          }
         });
 
         // 일별 리스트 액션 (히스토리/차트/수정/삭제)
@@ -3919,7 +4485,7 @@
           const enabled = document.getElementById('toss-enabled-toggle').checked;
           const relayUrl = document.getElementById('toss-relay-url').value.trim().replace(/\/+$/, '') || 'http://localhost:8787';
           const pollSec = Number(document.getElementById('toss-poll-sec').value) || 0;
-          state.settings.tossApi = { enabled, relayUrl, pollSec };
+          state.settings.tossApi = { enabled, relayUrl, pollSec, pollSecV10: true };
           if (!enabled) state.tossConnected = false;
           saveCurrentDiary();
           syncTossPollingTimer();
@@ -4147,8 +4713,10 @@
           showToast('배당 정보가 저장되었습니다.');
         });
 
+        // 상단 토스 LIVE / OFF 상태 버튼 클릭 시 연결 확인 및 시세 갱신
+        document.getElementById('nav-toss-live-btn').addEventListener('click', () => checkTossConnection(true));
+
         // 차트 토글 & 차트 제어
-        document.getElementById('btn-toggle-chart').addEventListener('click', () => toggleChartStudio());
         document.getElementById('chart-collapsed-banner').addEventListener('click', () => toggleChartStudio(true));
         document.getElementById('btn-hide-chart').addEventListener('click', () => toggleChartStudio(false));
         document.getElementById('btn-chart-manual-price').addEventListener('click', () => openPriceModal(state.chartCode));
@@ -4163,31 +4731,82 @@
           });
         });
 
-        // 차트 종목 직접 검색 조회
-        function applyChartStockSearch() {
+        // 차트 종목 직접 검색 조회 (토스 중계 서버 전 종목 검색 연동)
+        function selectChartStockAndLoad(found) {
+          if (!found || !found.code) return;
+          rememberCustomStockIfNew(found);
+          state.chartCode = found.code;
+          if (Array.isArray(state.settings.hiddenChartChips)) {
+            const fUpper = String(found.code).toUpperCase();
+            state.settings.hiddenChartChips = state.settings.hiddenChartChips.filter(c => String(c).toUpperCase() !== fUpper);
+            saveCurrentDiary();
+          }
+          const input = document.getElementById('chart-stock-search');
+          if (input) input.value = '';
+          const cac = document.getElementById('chart-stock-autocomplete');
+          if (cac) cac.classList.add('hidden');
+          renderChartStudio(computeLedger(state.trades));
+          syncActiveChartWithToss(true);
+        }
+
+        async function applyChartStockSearch() {
           const input = document.getElementById('chart-stock-search');
           const raw = (input.value || '').trim();
           if (!raw) return;
           const q = raw.toLowerCase();
-          let found = getAllKnownStocks().find(s => s.code.toLowerCase() === q || s.name.toLowerCase() === q || s.name.toLowerCase().includes(q));
+          let found = getAllKnownStocks().find(s => s.code.toLowerCase() === q || s.name.toLowerCase() === q);
+          if (!found) {
+            const tossCfg = state.settings.tossApi || {};
+            if (tossCfg.enabled && getTossRelayBase()) {
+              const res = await fetchTossStockSearch(raw, 8);
+              if (res.ok && res.items.length) {
+                found = res.items.find(s => s.code.toLowerCase() === q || s.name.toLowerCase() === q) || res.items[0];
+              }
+            }
+          }
+          if (!found) {
+            found = getAllKnownStocks().find(s => s.name.toLowerCase().includes(q));
+          }
           if (!found) {
             const upper = raw.toUpperCase();
             const isUs = /^[A-Z.\-]{1,8}$/.test(upper);
             found = { code: isUs ? upper : raw.replace(/\s+/g, '').slice(0, 10), name: raw, market: isUs ? 'NASDAQ' : 'KOSPI', basePrice: isUs ? 100 : 50000 };
-            state.customStocks.push(found);
-            saveCurrentDiary();
           }
-          state.chartCode = found.code;
-          input.value = '';
-          renderChartStudio(computeLedger(state.trades));
-          syncActiveChartWithToss(true);
+          selectChartStockAndLoad(found);
         }
         document.getElementById('chart-stock-search-btn').addEventListener('click', applyChartStockSearch);
+        document.getElementById('chart-stock-search').addEventListener('input', (e) => renderChartAutocomplete(e.target.value));
+        document.getElementById('chart-stock-search').addEventListener('focus', (e) => { if (e.target.value.trim()) renderChartAutocomplete(e.target.value); });
         document.getElementById('chart-stock-search').addEventListener('keydown', (e) => {
           if (e.key === 'Enter') { e.preventDefault(); applyChartStockSearch(); }
         });
+        document.getElementById('chart-stock-autocomplete').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-chart-ac-code]');
+          if (!btn) return;
+          const code = btn.dataset.chartAcCode;
+          const found = findStockInfo(code) || {
+            code,
+            name: btn.dataset.chartAcName || code,
+            market: btn.dataset.chartAcMarket || 'KOSPI',
+            basePrice: isUSDMarket(btn.dataset.chartAcMarket) ? 100 : 50000,
+          };
+          selectChartStockAndLoad(found);
+        });
 
         document.getElementById('chart-quick-chips').addEventListener('click', (e) => {
+          const delBtn = e.target.closest('[data-chart-chip-del]');
+          if (delBtn) {
+            e.stopPropagation();
+            const delCode = String(delBtn.dataset.chartChipDel || '').toUpperCase();
+            if (!Array.isArray(state.settings.hiddenChartChips)) state.settings.hiddenChartChips = [];
+            if (!state.settings.hiddenChartChips.includes(delCode)) {
+              state.settings.hiddenChartChips.push(delCode);
+            }
+            saveCurrentDiary();
+            renderChartStudio(computeLedger(state.trades));
+            showToast('검색 내역에서 삭제되었습니다.');
+            return;
+          }
           const b = e.target.closest('[data-chart-chip]');
           if (!b) return;
           state.chartCode = b.dataset.chartChip;
