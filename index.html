@@ -94,9 +94,9 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-black tracking-tight text-white leading-none">StockDiary</h1>
-            <span id="nav-my-uid-badge" class="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono text-desk-muted bg-desk-card border border-desk-border rounded-md" title="자동 부여된 사용자 고유번호"></span>
+            <button id="nav-my-uid-badge" type="button" class="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono text-desk-muted hover:text-white bg-desk-card hover:bg-desk-hover border border-desk-border rounded-md cursor-pointer transition-colors" title="클릭하여 고유번호 연동 및 관리"></button>
           </div>
-          <p class="text-[10px] sm:text-[11px] text-desk-muted mt-0.5">캘린더 · 자동 평단가 · 번 돈 리포트 · 실시간 차트</p>
+          <p class="text-[10px] sm:text-[11px] text-desk-muted mt-0.5">캘린더 · 자동 평단가 · 배당일 · 실시간 차트</p>
         </div>
       </div>
 
@@ -114,6 +114,11 @@
           <span class="text-desk-muted">번 돈(실현)</span>
           <strong id="nav-realized-net" class="text-white font-extrabold tabular-nums">₩0</strong>
           <span class="text-desk-muted">›</span>
+        </button>
+        <button id="btn-nav-dividend" type="button" class="px-3 py-1.5 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-[11px] whitespace-nowrap flex items-center gap-1.5 cursor-pointer transition-colors" title="예상 배당금 및 배당락 일정 열기">
+          <span class="text-emerald-300">예상 배당(연)</span>
+          <strong id="nav-dividend-annual" class="text-emerald-400 font-extrabold tabular-nums">₩0</strong>
+          <span class="text-emerald-300/70">›</span>
         </button>
         <div class="px-3 py-1.5 rounded-full bg-desk-panel border border-desk-border text-[11px] whitespace-nowrap flex items-center gap-1.5">
           <span class="text-desk-muted">보유</span>
@@ -133,7 +138,7 @@
           <span id="chart-btn-dot" class="w-1.5 h-1.5 rounded-full bg-sky-200"></span>
           <span id="btn-toggle-chart-label">차트 연동 켜기</span>
         </button>
-        <button id="btn-open-backup" type="button" class="px-2.5 py-1.5 text-xs font-bold text-desk-text bg-desk-card hover:bg-desk-hover border border-desk-border rounded-xl cursor-pointer transition-colors">백업/복원</button>
+        <button id="btn-open-backup" type="button" class="px-2.5 py-1.5 text-xs font-bold text-desk-text bg-desk-card hover:bg-desk-hover border border-desk-border rounded-xl cursor-pointer transition-colors">고유번호 연동</button>
         <button id="btn-open-reset" type="button" class="px-2.5 py-1.5 text-xs font-bold text-desk-muted hover:text-rose-300 bg-desk-card hover:bg-rose-500/10 border border-desk-border hover:border-rose-500/30 rounded-xl cursor-pointer transition-colors">전체 초기화</button>
       </div>
     </div>
@@ -240,6 +245,15 @@
               <span id="pill-stock-market" class="px-1.5 py-0.5 rounded bg-desk-card text-[10px] text-desk-muted"></span>
             </div>
             <button id="btn-clear-stock" type="button" class="text-desk-muted hover:text-white font-bold cursor-pointer ml-2">✕</button>
+          </div>
+
+          <!-- 선택된 종목 배당 정보 미리보기 -->
+          <div id="selected-stock-div-pill" class="hidden px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-[11px] space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span id="div-pill-summary" class="font-bold text-emerald-300 truncate"></span>
+              <span id="div-pill-dday" class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200 font-extrabold text-[10px] shrink-0"></span>
+            </div>
+            <div id="div-pill-extra" class="text-[10px] text-emerald-100/80 tabular-nums"></div>
           </div>
 
           <!-- 수량 & 단가 -->
@@ -349,7 +363,8 @@
             <strong id="pnl-bar-loss" class="text-blue-400 font-extrabold">₩0</strong>
             <span id="pnl-bar-loss-cnt" class="text-blue-300/80">(0건)</span>
           </div>
-          <button id="btn-open-pnl-report" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 font-extrabold cursor-pointer transition-colors">손익 리포트 ›</button>
+          <button id="btn-open-pnl-report" type="button" class="px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 text-sky-300 font-extrabold cursor-pointer transition-colors">손익 리포트 ›</button>
+          <button id="btn-open-div-report" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 font-extrabold cursor-pointer transition-colors">배당 일정·총액 <strong id="pf-bar-div-total" class="ml-0.5">₩0</strong> ›</button>
         </div>
       </div>
 
@@ -374,10 +389,9 @@
 
     <!-- 펼침 상태 차트 스튜디오 -->
     <section id="chart-studio-section" class="hidden bg-desk-panel border border-desk-border rounded-2xl overflow-hidden shadow-xl">
-      <!-- 상단 바: 종목명 · 토스 실시간 가격 · 토스 API 제어 -->
+      <!-- 상단 바: 종목명 · 실시간 가격 · 차트 제어 -->
       <div class="px-4 sm:px-5 py-3 border-b border-desk-border bg-[#0e131d] flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-2">
-          <span class="px-2 py-0.5 rounded-md bg-sky-500/15 border border-sky-500/35 text-[10px] font-black text-sky-300">TOSS CHART</span>
           <h2 class="text-sm sm:text-base font-extrabold text-white">실시간 차트 &amp; 선 긋기 스튜디오</h2>
           <span id="chart-active-title" class="px-2.5 py-0.5 rounded-lg bg-blue-500/15 border border-blue-500/30 text-xs font-extrabold text-blue-300">삼성전자 (005930)</span>
           <div class="flex items-center gap-1.5 tabular-nums text-xs">
@@ -387,21 +401,9 @@
           <span id="chart-source-badge" class="px-2 py-0.5 rounded-full bg-desk-card border border-desk-border text-[10px] font-bold text-desk-muted">참고 차트</span>
         </div>
         <div class="flex flex-wrap items-center gap-1.5">
-          <button id="btn-chart-refresh-toss" type="button" class="px-2.5 py-1 text-[11px] font-bold text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 rounded-lg cursor-pointer" title="토스 API에서 현재 종목 차트·시세 즉시 갱신">↻ 토스 갱신</button>
-          <button id="btn-chart-toss-cfg" type="button" class="px-2.5 py-1 text-[11px] font-bold text-sky-200 bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 rounded-lg cursor-pointer">토스 API 설정</button>
+          <button id="btn-chart-refresh-toss" type="button" class="px-2.5 py-1 text-[11px] font-bold text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 rounded-lg cursor-pointer" title="현재 종목 차트·시세 즉시 갱신">↻ 차트 갱신</button>
           <button id="btn-chart-manual-price" type="button" class="px-2.5 py-1 text-[11px] font-bold text-amber-200 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 rounded-lg cursor-pointer">현재가 보정</button>
           <button id="btn-hide-chart" type="button" class="px-2.5 py-1 text-[11px] font-bold text-desk-muted hover:text-white bg-desk-card border border-desk-border rounded-lg cursor-pointer">숨기기 ✕</button>
-        </div>
-      </div>
-
-      <!-- 토스 API 연결 안내 바 (미연결/응답 대기 시 표시) -->
-      <div id="chart-toss-guide-bar" class="px-4 sm:px-5 py-2 bg-sky-500/10 border-b border-sky-500/25 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-        <div id="chart-toss-guide-msg" class="text-sky-100">
-          토스 API가 아직 연결되지 않아 <strong>참고 차트</strong>로 표시 중입니다. 토스 중계 서버를 연결하면 실시간 분봉·일봉과 현재가가 자동 반영됩니다.
-        </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button id="btn-chart-guide-retry" type="button" class="px-2.5 py-1 rounded-lg bg-desk-card hover:bg-desk-hover border border-desk-border text-slate-200 font-bold cursor-pointer">연결 재시도</button>
-          <button id="btn-chart-guide-connect" type="button" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-extrabold cursor-pointer">토스 API 연결하기</button>
         </div>
       </div>
 
@@ -571,26 +573,97 @@
     </div>
   </div>
 
-  <!-- ===================== 모달 6: 백업 / 복원 ===================== -->
+  <!-- ===================== 모달 6: 고유번호 연동 ===================== -->
   <div id="backup-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-xs p-4">
     <div class="bg-desk-panel border border-desk-border rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
       <div class="px-5 py-3.5 border-b border-desk-border bg-[#0e131d] flex items-center justify-between">
-        <h3 class="text-sm sm:text-base font-extrabold text-white">데이터 백업 / 복원 (JSON)</h3>
+        <h3 class="text-sm sm:text-base font-extrabold text-white">고유번호 연동</h3>
         <button id="btn-backup-close" type="button" class="text-desk-muted hover:text-white font-bold cursor-pointer">✕</button>
       </div>
       <div class="p-5 space-y-4 text-xs">
-        <div class="p-3.5 rounded-xl bg-[#0b0e14] border border-desk-border space-y-2">
-          <div class="font-extrabold text-white">JSON 파일로 내보내기</div>
-          <p class="text-desk-muted">현재 매매 기록, 커스텀 종목, 차트 선 긋기, 환율 설정을 파일로 저장합니다.</p>
-          <button id="btn-export-json" type="button" class="w-full py-2 font-extrabold text-white bg-blue-600 hover:bg-blue-500 rounded-xl cursor-pointer">백업 파일 다운로드 (.json)</button>
+        <!-- 내 고유번호 확인 & 복사 -->
+        <div class="p-3.5 rounded-xl bg-[#0b0e14] border border-desk-border space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-white">내 고유번호</span>
+            <span class="text-[10px] text-emerald-300 font-bold">자동 저장 중</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <div id="sync-my-uid-display" class="flex-1 px-3 py-2 rounded-xl bg-desk-panel border border-desk-border font-mono text-sm font-black text-sky-300 tracking-wider text-center select-all">USR-XXXX-XXXX</div>
+            <button id="btn-copy-my-uid" type="button" class="px-3.5 py-2 font-extrabold text-white bg-blue-600 hover:bg-blue-500 rounded-xl cursor-pointer shrink-0">복사</button>
+          </div>
+          <p class="text-[11px] text-desk-muted leading-relaxed">현재 매매 기록, 배당 설정, 차트 선 긋기가 이 고유번호에 자동 저장됩니다.</p>
+          <div class="pt-1 flex justify-end">
+            <button id="btn-issue-new-uid" type="button" class="px-2.5 py-1 text-[11px] font-bold text-rose-300 hover:text-rose-200 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 rounded-lg cursor-pointer">새 고유번호 발급 (기존 삭제)</button>
+          </div>
         </div>
-        <div class="p-3.5 rounded-xl bg-[#0b0e14] border border-desk-border space-y-2">
-          <div class="font-extrabold text-white">백업 파일 불러오기</div>
-          <p class="text-desk-muted">저장해 둔 JSON 백업 파일을 선택하면 현재 다이어리에 복원됩니다.</p>
-          <input id="input-import-json" type="file" accept=".json,application/json" class="hidden" />
-          <button id="btn-import-json" type="button" class="w-full py-2 font-extrabold text-emerald-200 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 rounded-xl cursor-pointer">JSON 파일 선택하여 복원</button>
+
+        <!-- 고유번호 입력하여 불러오기 -->
+        <form id="sync-load-uid-form" class="p-3.5 rounded-xl bg-[#0b0e14] border border-desk-border space-y-2.5">
+          <div class="font-extrabold text-white">고유번호로 기록 불러오기</div>
+          <p class="text-[11px] text-desk-muted">기존에 사용하던 고유번호를 입력하면 저장된 다이어리를 바로 불러옵니다. (현재 번호에 기록이 없으면 빈 임시 번호는 자동 정리됩니다.)</p>
+          <input id="input-load-uid" type="text" autocomplete="off" placeholder="예: USR-AB12-CD34" class="w-full px-3 py-2.5 bg-desk-panel border border-desk-border rounded-xl text-white font-mono uppercase tracking-wider focus:outline-none focus:border-emerald-500" />
+          <p id="sync-load-error" class="hidden text-rose-400 font-semibold text-[11px]"></p>
+          <button type="submit" class="w-full py-2.5 font-extrabold text-emerald-100 bg-emerald-600 hover:bg-emerald-500 rounded-xl cursor-pointer transition-colors">고유번호로 불러오기</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== 모달 6-B: 배당 일정 & 총 배당금 리포트 ===================== -->
+  <div id="dividend-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-xs p-3 sm:p-4">
+    <div class="bg-desk-panel border border-desk-border rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-desk-border bg-[#0e131d] flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="text-sm sm:text-base font-extrabold text-white">배당락 일정 &amp; 예상 총 배당금 리포트</h3>
+          <p class="text-[11px] text-desk-muted">보유 중인 배당 종목의 주당 배당금, 배당락일(매수 마감일), 현재 수량 기준 총 배당금을 계산합니다.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="inline-flex rounded-lg bg-[#0b0e14] border border-desk-border p-0.5 text-[11px] font-bold">
+            <button data-div-tax="before" type="button" class="div-tax-btn px-2.5 py-1 rounded-md bg-emerald-600 text-white cursor-pointer">세전</button>
+            <button data-div-tax="after" type="button" class="div-tax-btn px-2.5 py-1 rounded-md text-desk-muted cursor-pointer">세후 (-15.4%)</button>
+          </div>
+          <button id="btn-div-close" type="button" class="text-desk-muted hover:text-white font-bold px-2 py-1 cursor-pointer">✕</button>
         </div>
       </div>
+      <div id="dividend-report-body" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- ===================== 모달 6-C: 종목 배당 정보 직접 설정/수정 ===================== -->
+  <div id="dividend-edit-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-xs p-4">
+    <div class="bg-desk-panel border border-desk-border rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-desk-border bg-[#0e131d] flex items-center justify-between">
+        <h3 id="div-edit-title" class="text-sm font-extrabold text-white">배당 정보 설정</h3>
+        <button id="btn-div-edit-close" type="button" class="text-desk-muted hover:text-white font-bold cursor-pointer">✕</button>
+      </div>
+      <form id="dividend-edit-form" class="p-5 space-y-3 text-xs">
+        <p class="text-desk-muted text-[11px] leading-relaxed">공시된 주당 배당금과 다음 배당락일을 직접 입력하거나 수정할 수 있습니다.</p>
+        <div class="space-y-1">
+          <label for="div-edit-freq" class="block font-bold text-slate-300">배당 주기</label>
+          <select id="div-edit-freq" class="w-full px-3 py-2.5 bg-[#0b0e14] border border-desk-border rounded-xl text-white font-bold focus:outline-none focus:border-emerald-500">
+            <option value="none">배당 없음</option>
+            <option value="monthly">월배당 (연 12회)</option>
+            <option value="quarterly">분기배당 (연 4회)</option>
+            <option value="semiannual">반기배당 (연 2회)</option>
+            <option value="annual">연배당 (연 1회)</option>
+          </select>
+        </div>
+        <div id="div-edit-fields" class="space-y-3">
+          <div class="space-y-1">
+            <label for="div-edit-dps" class="block font-bold text-slate-300">1주당 회당 배당금 (<span id="div-edit-unit">₩</span>)</label>
+            <input id="div-edit-dps" type="number" step="any" min="0" placeholder="예: 361 또는 0.25" class="w-full px-3 py-2.5 bg-[#0b0e14] border border-desk-border rounded-xl text-white font-bold tabular-nums focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div class="space-y-1">
+            <label for="div-edit-exdate" class="block font-bold text-slate-300">다음 배당락일</label>
+            <input id="div-edit-exdate" type="date" class="w-full px-3 py-2.5 bg-[#0b0e14] border border-desk-border rounded-xl text-white font-mono focus:outline-none focus:border-emerald-500" />
+            <div class="text-[10px] text-desk-muted">※ 배당을 받으려면 배당락일 직전 영업일까지 매수해야 합니다.</div>
+          </div>
+        </div>
+        <div class="flex justify-between gap-2 pt-2">
+          <button id="btn-div-edit-reset" type="button" class="px-3 py-2 font-bold text-desk-muted hover:text-white bg-desk-card border border-desk-border rounded-xl cursor-pointer">기본값 복원</button>
+          <button type="submit" class="px-4 py-2 font-extrabold text-white bg-emerald-600 hover:bg-emerald-500 rounded-xl cursor-pointer">저장</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -848,6 +921,40 @@
         { code: 'SPY', name: 'SPDR S&P 500 ETF', market: 'NYSE', basePrice: 595.0 },
       ];
 
+      // 내장 배당 종목 DB (추정 주당 회당 배당금 & 정기 배당락 월/일 — 유저별 직접 수정 가능)
+      const BUILTIN_DIVIDENDS = {
+        '005930': { freq: 'quarterly', perShare: 361, exMonths: [3, 6, 9, 12], exDay: 30 },
+        '000660': { freq: 'quarterly', perShare: 300, exMonths: [3, 6, 9, 12], exDay: 30 },
+        '005380': { freq: 'quarterly', perShare: 2500, exMonths: [2, 6, 9, 12], exDay: 28 },
+        '000270': { freq: 'annual', perShare: 5600, exMonths: [3], exDay: 20 },
+        '035420': { freq: 'annual', perShare: 1200, exMonths: [2], exDay: 27 },
+        '035720': { freq: 'annual', perShare: 61, exMonths: [2], exDay: 27 },
+        '105560': { freq: 'quarterly', perShare: 800, exMonths: [2, 5, 8, 11], exDay: 28 },
+        '055550': { freq: 'quarterly', perShare: 540, exMonths: [2, 5, 8, 11], exDay: 28 },
+        '316140': { freq: 'quarterly', perShare: 300, exMonths: [2, 5, 8, 11], exDay: 28 },
+        '068270': { freq: 'annual', perShare: 500, exMonths: [12], exDay: 29 },
+        '012450': { freq: 'annual', perShare: 1800, exMonths: [12], exDay: 29 },
+        '360750': { freq: 'quarterly', perShare: 65, exMonths: [1, 4, 7, 10], exDay: 30 },
+        '133690': { freq: 'quarterly', perShare: 180, exMonths: [1, 4, 7, 10], exDay: 30 },
+        '458730': { freq: 'monthly', perShare: 38, exMonths: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], exDay: 30 },
+        'AAPL': { freq: 'quarterly', perShare: 0.25, exMonths: [2, 5, 8, 11], exDay: 10 },
+        'NVDA': { freq: 'quarterly', perShare: 0.01, exMonths: [3, 6, 9, 12], exDay: 11 },
+        'MSFT': { freq: 'quarterly', perShare: 0.83, exMonths: [2, 5, 8, 11], exDay: 20 },
+        'GOOGL': { freq: 'quarterly', perShare: 0.20, exMonths: [3, 6, 9, 12], exDay: 10 },
+        'META': { freq: 'quarterly', perShare: 0.50, exMonths: [3, 6, 9, 12], exDay: 15 },
+        'SCHD': { freq: 'quarterly', perShare: 0.26, exMonths: [3, 6, 9, 12], exDay: 24 },
+        'QQQ': { freq: 'quarterly', perShare: 0.75, exMonths: [3, 6, 9, 12], exDay: 22 },
+        'SPY': { freq: 'quarterly', perShare: 1.75, exMonths: [3, 6, 9, 12], exDay: 19 },
+      };
+
+      const DIV_FREQ_META = {
+        none: { label: '배당 없음', times: 0 },
+        monthly: { label: '월배당', times: 12 },
+        quarterly: { label: '분기배당', times: 4 },
+        semiannual: { label: '반기배당', times: 2 },
+        annual: { label: '연배당', times: 1 },
+      };
+
       // 오늘 날짜 (로컬 기준 YYYY-MM-DD)
       function getTodayISO() {
         const d = new Date();
@@ -875,6 +982,7 @@
         settings: {
           fxRate: 1380,
           manualPrices: {},
+          customDividends: {},
           tossApi: { enabled: false, relayUrl: 'http://localhost:8787', pollSec: 10 },
         },
 
@@ -889,6 +997,8 @@
         selectedStock: null, // { code, name, market }
 
         pnlMode: 'lifo', // lifo | avg
+        divTaxMode: 'before', // before | after (15.4%)
+        divEditCode: '',
 
         pfSelectMode: false,
         pfSelectedCodes: new Set(),
@@ -1217,6 +1327,7 @@
           settings: {
             fxRate: 1380,
             manualPrices: {},
+            customDividends: {},
             tossApi: { enabled: false, relayUrl: 'http://localhost:8787', pollSec: 10 },
           },
           createdAt: new Date().toISOString(),
@@ -1249,6 +1360,7 @@
         state.settings = {
           fxRate: (doc.settings && Number(doc.settings.fxRate)) || 1380,
           manualPrices: (doc.settings && doc.settings.manualPrices) ? { ...doc.settings.manualPrices } : {},
+          customDividends: (doc.settings && doc.settings.customDividends) ? JSON.parse(JSON.stringify(doc.settings.customDividends)) : {},
           tossApi: {
             enabled: Boolean(savedToss.enabled),
             relayUrl: String(savedToss.relayUrl || 'http://localhost:8787').replace(/\/+$/, ''),
@@ -1278,6 +1390,63 @@
         if (state.viewingUid !== state.myUid) return false; // 어드민 대리 관리 시에는 편집 가능
         const me = state.usersMap[state.myUid];
         return Boolean(me && me.status === 'suspended');
+      }
+
+      function isUserDocEmpty(doc) {
+        if (!doc) return true;
+        const hasTrades = Array.isArray(doc.trades) && doc.trades.length > 0;
+        const hasDrawings = doc.drawingsByCode && Object.values(doc.drawingsByCode).some(arr => Array.isArray(arr) && arr.length > 0);
+        const hasCustomDivs = doc.settings && doc.settings.customDividends && Object.keys(doc.settings.customDividends).length > 0;
+        return !hasTrades && !hasDrawings && !hasCustomDivs;
+      }
+
+      function loadDiaryByUniqueId(inputUid) {
+        const targetUid = String(inputUid || '').trim().toUpperCase();
+        if (!/^USR-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(targetUid)) {
+          return { ok: false, error: '올바른 고유번호 형식이 아닙니다. (예: USR-AB12-CD34)' };
+        }
+        if (targetUid === state.myUid) {
+          return { ok: false, error: '현재 연결되어 있는 고유번호입니다.' };
+        }
+        if (!state.usersMap[targetUid]) {
+          return { ok: false, error: '해당 고유번호로 저장된 기록을 찾을 수 없습니다.' };
+        }
+        const prevUid = state.myUid;
+        // 현재 임시 발급된 빈 번호는 더미 데이터 방지를 위해 자동 삭제
+        if (prevUid && prevUid !== targetUid && isUserDocEmpty(state.usersMap[prevUid])) {
+          delete state.usersMap[prevUid];
+        }
+        state.myUid = targetUid;
+        state.viewingUid = targetUid;
+        localStorage.setItem(STORAGE_KEYS.MY_UID, targetUid);
+        persistUsersMap();
+        loadUserDocIntoState(targetUid);
+        resetTradeForm();
+        renderAll();
+        syncTossPollingTimer();
+        return { ok: true, uid: targetUid };
+      }
+
+      function issueNewUniqueId() {
+        const prevUid = state.myUid;
+        let newUid = generateUniqueUserId();
+        while (state.usersMap[newUid] || newUid === prevUid) {
+          newUid = generateUniqueUserId();
+        }
+        // 기존 고유번호 영구 삭제 (더미 데이터 누적 방지)
+        if (prevUid && state.usersMap[prevUid]) {
+          delete state.usersMap[prevUid];
+        }
+        state.myUid = newUid;
+        state.viewingUid = newUid;
+        state.usersMap[newUid] = createEmptyUserDoc(newUid);
+        localStorage.setItem(STORAGE_KEYS.MY_UID, newUid);
+        persistUsersMap();
+        loadUserDocIntoState(newUid);
+        resetTradeForm();
+        renderAll();
+        syncTossPollingTimer();
+        return { newUid, prevUid };
       }
 
       // =========================================================================
@@ -1370,31 +1539,20 @@
         const dot = document.getElementById('toss-status-dot');
         const label = document.getElementById('toss-status-label');
         const chartBtnDot = document.getElementById('chart-btn-dot');
-        const guideBar = document.getElementById('chart-toss-guide-bar');
-        const guideMsg = document.getElementById('chart-toss-guide-msg');
         const cfg = state.settings.tossApi || {};
 
         if (!cfg.enabled) {
           if (dot) dot.className = 'w-2 h-2 rounded-full bg-slate-500';
           if (label) label.textContent = '토스 API';
           if (chartBtnDot) chartBtnDot.className = 'w-1.5 h-1.5 rounded-full bg-sky-200';
-          if (guideBar) guideBar.classList.remove('hidden');
-          if (guideMsg) {
-            guideMsg.innerHTML = '토스 API가 꺼져 있어 <strong>참고 차트</strong>로 표시 중입니다. <strong>토스 API 연결하기</strong>를 눌러 실시간 분봉·일봉과 시세를 연동하세요.';
-          }
         } else if (state.tossConnected) {
           if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
           if (label) label.textContent = '토스 LIVE';
           if (chartBtnDot) chartBtnDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse';
-          if (guideBar) guideBar.classList.add('hidden');
         } else {
           if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400';
           if (label) label.textContent = '토스 대기';
           if (chartBtnDot) chartBtnDot.className = 'w-1.5 h-1.5 rounded-full bg-amber-300';
-          if (guideBar) guideBar.classList.remove('hidden');
-          if (guideMsg) {
-            guideMsg.innerHTML = `토스 중계 서버(<code class="font-mono text-sky-300">${escapeHtml(cfg.relayUrl || 'http://localhost:8787')}</code>) 응답을 기다리는 중입니다. PC에서 <strong>python toss_relay.py</strong> 실행 후 재시도하세요.`;
-          }
         }
       }
       async function fetchTossCandles(code, interval = '1d') {
@@ -1494,15 +1652,15 @@
           if (state.chartVisible) renderChartStudio(computeLedger(state.trades));
           if (showFeedback) {
             if (pOk > 0 || cOk) {
-              showToast(`토스 API 실시간 차트(${iv}) 갱신 완료`);
+              showToast(`실시간 차트(${iv}) 갱신 완료`);
             } else {
-              showToast('토스 중계 서버 응답이 없어 참고 차트를 표시합니다.');
+              showToast('실시간 시세 응답이 없어 참고 차트를 표시합니다.');
             }
           }
           return Boolean(pOk > 0 || cOk);
         }
         if (showFeedback) {
-          showToast('토스 API가 꺼져 있어 참고 차트를 표시 중입니다.');
+          showToast('현재 참고 차트를 표시 중입니다.');
         }
         return false;
       }
@@ -1614,17 +1772,17 @@
         }
         const tossCfg = state.settings.tossApi || {};
         if (!tossCfg.enabled || !tossCfg.relayUrl) {
-          if (!silent) showToast('토스 API 연동이 꺼져 있습니다. 설정에서 연결해 주세요.');
+          if (!silent) showToast('실시간 시세 연동이 비활성화되어 현재 기준가를 유지합니다.');
           return;
         }
-        if (!silent) showToast('토스증권 API에서 실시간 시세를 가져오는 중...');
+        if (!silent) showToast('실시간 시세를 갱신하는 중...');
         const okToss = await fetchTossPricesBatch(codes);
         if (state.chartVisible && state.chartCode) {
           await fetchTossCandles(state.chartCode, state.chartInterval);
         }
         renderAll();
         if (!silent) {
-          showToast(okToss > 0 ? `토스 API 실시간 시세 반영 완료 (${okToss}종목)` : '토스 중계 서버 응답 없음 — 현재 기준가를 유지합니다.');
+          showToast(okToss > 0 ? `실시간 시세 반영 완료 (${okToss}종목)` : '시세 서버 응답 없음 — 현재 기준가를 유지합니다.');
         }
       }
 
@@ -1818,18 +1976,210 @@
         };
       }
 
+
+      // =========================================================================
+      // 6-B. 배당금 · 배당락일 계산 엔진
+      // =========================================================================
+      function pad2(n) { return String(n).padStart(2, '0'); }
+
+      function parseISO(iso) {
+        const [y, m, d] = String(iso || TODAY_ISO).split('-').map(Number);
+        return new Date(y, (m || 1) - 1, d || 1);
+      }
+
+      function toISO(dateObj) {
+        return `${dateObj.getFullYear()}-${pad2(dateObj.getMonth() + 1)}-${pad2(dateObj.getDate())}`;
+      }
+
+      function adjustToBusinessDay(year, month1to12, day) {
+        const lastDay = new Date(year, month1to12, 0).getDate();
+        const clamped = Math.min(Math.max(1, day), lastDay);
+        const d = new Date(year, month1to12 - 1, clamped);
+        const dow = d.getDay();
+        if (dow === 6) d.setDate(d.getDate() - 1); // 토 -> 금
+        else if (dow === 0) d.setDate(d.getDate() - 2); // 일 -> 금
+        return toISO(d);
+      }
+
+      function getPrevBusinessDay(iso) {
+        const d = parseISO(iso);
+        d.setDate(d.getDate() - 1);
+        const dow = d.getDay();
+        if (dow === 6) d.setDate(d.getDate() - 1);
+        else if (dow === 0) d.setDate(d.getDate() - 2);
+        return toISO(d);
+      }
+
+      function diffDaysISO(fromISO, toISOStr) {
+        const a = parseISO(fromISO);
+        const b = parseISO(toISOStr);
+        return Math.round((b.getTime() - a.getTime()) / 86400000);
+      }
+
+      function buildExMonthsFromAnchor(freq, anchorMonth1to12) {
+        const m = Math.min(12, Math.max(1, Number(anchorMonth1to12) || 12));
+        if (freq === 'monthly') return [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+        if (freq === 'quarterly') {
+          const set = new Set();
+          for (let k = 0; k < 4; k++) set.add(((m - 1 + k * 3) % 12) + 1);
+          return [...set].sort((a, b) => a - b);
+        }
+        if (freq === 'semiannual') {
+          const m2 = ((m - 1 + 6) % 12) + 1;
+          return [m, m2].sort((a, b) => a - b);
+        }
+        if (freq === 'annual') return [m];
+        return [];
+      }
+
+      function getStockDividendInfo(code, market) {
+        const key = String(code || '').toUpperCase();
+        const custom = state.settings.customDividends && state.settings.customDividends[key];
+        const builtin = BUILTIN_DIVIDENDS[key] || null;
+        const src = custom || builtin;
+        if (!src || src.freq === 'none' || !(Number(src.perShare) > 0)) return null;
+
+        const meta = DIV_FREQ_META[src.freq] || DIV_FREQ_META.quarterly;
+        const perShare = Number(src.perShare) || 0;
+        const annualPerShare = perShare * meta.times;
+
+        let exMonths = Array.isArray(src.exMonths) && src.exMonths.length ? src.exMonths : [12];
+        let exDay = Number(src.exDay) || 28;
+        let nextExDate = '';
+
+        if (custom && custom.nextExDate) {
+          const parts = custom.nextExDate.split('-').map(Number);
+          if (parts.length === 3) {
+            exMonths = buildExMonthsFromAnchor(src.freq, parts[1]);
+            exDay = parts[2];
+            if (custom.nextExDate >= TODAY_ISO) {
+              nextExDate = custom.nextExDate;
+            }
+          }
+        }
+
+        if (!nextExDate) {
+          const todayParts = TODAY_ISO.split('-').map(Number);
+          const curY = todayParts[0];
+          const candidates = [];
+          for (let y = curY; y <= curY + 1; y++) {
+            for (const mo of exMonths) {
+              const iso = adjustToBusinessDay(y, mo, exDay);
+              if (iso >= TODAY_ISO) candidates.push(iso);
+            }
+          }
+          candidates.sort();
+          nextExDate = candidates[0] || adjustToBusinessDay(curY + 1, exMonths[0] || 12, exDay);
+        }
+
+        const buyDeadline = getPrevBusinessDay(nextExDate);
+        const dDay = diffDaysISO(TODAY_ISO, nextExDate);
+        const dDayLabel = dDay === 0 ? '오늘 배당락' : (dDay > 0 ? `D-${dDay}` : `D+${Math.abs(dDay)}`);
+
+        return {
+          code: key,
+          market: market || 'KOSPI',
+          freq: src.freq,
+          freqLabel: meta.label,
+          timesPerYear: meta.times,
+          perShare,
+          annualPerShare,
+          exMonths,
+          exDay,
+          nextExDate,
+          buyDeadline,
+          dDay,
+          dDayLabel,
+          isCustom: Boolean(custom),
+          hasBuiltin: Boolean(builtin),
+        };
+      }
+
+      function getExDateInMonth(divInfo, year, month0to11) {
+        if (!divInfo) return null;
+        const m1 = month0to11 + 1;
+        // 사용자가 지정한 nextExDate가 정확히 해당 월이면 그 날짜를 우선 사용
+        const ymPrefix = `${year}-${pad2(m1)}`;
+        if (divInfo.isCustom && divInfo.nextExDate && divInfo.nextExDate.startsWith(ymPrefix)) {
+          return divInfo.nextExDate;
+        }
+        if (!divInfo.exMonths.includes(m1)) return null;
+        return adjustToBusinessDay(year, m1, divInfo.exDay);
+      }
+
+      function computeDividendSummary(ledger) {
+        const fx = Number(state.settings.fxRate) || 1380;
+        const taxMult = state.divTaxMode === 'after' ? (1 - 0.154) : 1;
+        const holdingsList = Object.values((ledger && ledger.holdings) || {});
+        const monthlyKRW = new Array(12).fill(0);
+        let annualTotalKRW = 0;
+        let nextTotalAllKRW = 0;
+        const items = [];
+
+        holdingsList.forEach(h => {
+          const div = getStockDividendInfo(h.code, h.market);
+          if (!div) return;
+          const mult = isUSDMarket(h.market) ? fx : 1;
+          const nextTotalNative = h.qty * div.perShare * taxMult;
+          const annualTotalNative = h.qty * div.annualPerShare * taxMult;
+          const nextTotalKRW = nextTotalNative * mult;
+          const annualTotalKRWItem = annualTotalNative * mult;
+          const yocPct = h.totalCost > 0 ? (annualTotalNative / h.totalCost) * 100 : 0;
+
+          annualTotalKRW += annualTotalKRWItem;
+          nextTotalAllKRW += nextTotalKRW;
+          div.exMonths.forEach(m1 => {
+            if (m1 >= 1 && m1 <= 12) monthlyKRW[m1 - 1] += nextTotalKRW;
+          });
+
+          items.push({
+            code: h.code,
+            name: h.name,
+            market: h.market,
+            qty: h.qty,
+            avgPrice: h.avgPrice,
+            totalCost: h.totalCost,
+            div,
+            nextTotalNative,
+            annualTotalNative,
+            nextTotalKRW,
+            annualTotalKRW: annualTotalKRWItem,
+            yocPct,
+          });
+        });
+
+        items.sort((a, b) => a.div.dDay - b.div.dDay || b.annualTotalKRW - a.annualTotalKRW);
+
+        const totalCostKRW = (ledger && ledger.totalCostKRW) || 0;
+        const yieldOnCostPct = totalCostKRW > 0 ? (annualTotalKRW / totalCostKRW) * 100 : 0;
+
+        return {
+          annualTotalKRW,
+          monthlyAvgKRW: annualTotalKRW / 12,
+          nextTotalAllKRW,
+          yieldOnCostPct,
+          monthlyKRW,
+          items,
+          taxMode: state.divTaxMode,
+        };
+      }
+
       // =========================================================================
       // 7. 전체 렌더링
       // =========================================================================
       function renderAll() {
         const ledger = computeLedger(state.trades);
+        const divSummary = computeDividendSummary(ledger);
         renderBanners();
-        renderHeaderKPIs(ledger);
-        renderCalendar();
-        renderDailyTodo();
-        renderPortfolio(ledger);
+        renderHeaderKPIs(ledger, divSummary);
+        renderCalendar(ledger);
+        renderDailyTodo(ledger);
+        renderPortfolio(ledger, divSummary);
+        updateSelectedStockDivPreview();
         updateSellPreview();
         if (state.chartVisible) renderChartStudio(ledger);
+        const divM = document.getElementById('dividend-modal');
+        if (divM && !divM.classList.contains('hidden')) renderDividendModal(ledger, divSummary);
       }
 
       function renderBanners() {
@@ -1858,7 +2208,8 @@
         document.getElementById('btn-submit-trade').classList.toggle('opacity-50', susp);
       }
 
-      function renderHeaderKPIs(ledger) {
+      function renderHeaderKPIs(ledger, divSummary) {
+        const ds = divSummary || computeDividendSummary(ledger);
         document.getElementById('nav-total-cost').textContent = formatKRW(ledger.totalCostKRW);
         const retEl = document.getElementById('nav-total-return');
         const pct = ledger.totalPnlPct;
@@ -1870,6 +2221,9 @@
         rEl.textContent = formatSignedKRW(rNet);
         rEl.className = `font-extrabold tabular-nums ${rNet > 0 ? 'text-rose-400' : rNet < 0 ? 'text-blue-400' : 'text-white'}`;
 
+        const navDivEl = document.getElementById('nav-dividend-annual');
+        if (navDivEl) navDivEl.textContent = formatKRW(ds.annualTotalKRW);
+
         document.getElementById('nav-holding-count').textContent = `${Object.keys(ledger.holdings).length}종목`;
 
         const ymPrefix = `${state.calYear}-${String(state.calMonth + 1).padStart(2, '0')}`;
@@ -1877,7 +2231,8 @@
         document.getElementById('nav-month-count').textContent = `${monthTrades.length}건`;
       }
 
-      function renderCalendar() {
+      function renderCalendar(ledgerArg) {
+        const ledger = ledgerArg || computeLedger(state.trades);
         const y = state.calYear;
         const m = state.calMonth;
         document.getElementById('cal-title').textContent = `${y}년 ${m + 1}월`;
@@ -1904,6 +2259,17 @@
           byDate[t.date].push(t);
         });
 
+        // 보유 종목 중 해당 월의 배당락일 매핑
+        const divByDate = {};
+        Object.values(ledger.holdings || {}).forEach(h => {
+          const dInfo = getStockDividendInfo(h.code, h.market);
+          const exIso = getExDateInMonth(dInfo, y, m);
+          if (exIso) {
+            if (!divByDate[exIso]) divByDate[exIso] = [];
+            divByDate[exIso].push({ holding: h, div: dInfo });
+          }
+        });
+
         let html = '';
         for (let i = 0; i < totalCells; i++) {
           const dayNum = i - firstDay + 1;
@@ -1917,8 +2283,14 @@
           const dow = i % 7;
           const dayColor = dow === 0 ? 'text-rose-400' : dow === 6 ? 'text-blue-400' : 'text-slate-200';
           const list = byDate[iso] || [];
+          const divList = divByDate[iso] || [];
 
-          const pills = list.slice(0, 3).map(t => {
+          const divPills = divList.slice(0, 2).map(d =>
+            `<div class="px-1.5 py-0.5 rounded border text-[10px] font-bold truncate bg-emerald-500/15 border-emerald-500/40 text-emerald-200" title="${escapeHtml(d.holding.name)} 배당락일 · 예상 ${formatPrice(d.holding.qty * d.div.perShare, d.holding.market)}">배당락 ${escapeHtml(d.holding.name)}</div>`
+          ).join('');
+
+          const maxTradePills = Math.max(1, 3 - Math.min(2, divList.length));
+          const pills = list.slice(0, maxTradePills).map(t => {
             const isBuy = t.type === 'buy';
             const cls = isBuy
               ? 'bg-rose-500/15 border-rose-500/35 text-rose-200'
@@ -1926,30 +2298,65 @@
             const sign = isBuy ? '+' : '-';
             return `<div class="px-1.5 py-0.5 rounded border text-[10px] font-bold truncate ${cls}">${escapeHtml(t.name)} ${sign}${t.qty}</div>`;
           }).join('');
-          const more = list.length > 3 ? `<div class="text-[10px] text-desk-muted font-bold pl-1">+${list.length - 3}건 더보기</div>` : '';
+          const hiddenCount = Math.max(0, list.length - maxTradePills) + Math.max(0, divList.length - 2);
+          const more = hiddenCount > 0 ? `<div class="text-[10px] text-desk-muted font-bold pl-1">+${hiddenCount}건 더보기</div>` : '';
 
           html += `
             <button type="button" data-cal-date="${iso}" class="cal-cell text-left p-1.5 sm:p-2 flex flex-col gap-1 transition-colors cursor-pointer ${isSel ? 'bg-blue-500/15 ring-2 ring-inset ring-blue-500' : 'bg-desk-panel hover:bg-desk-hover'}">
               <div class="flex items-center justify-between">
                 <span class="text-xs font-extrabold ${isToday ? 'px-1.5 py-0.5 rounded-md bg-blue-600 text-white' : dayColor}">${dayNum}</span>
-                ${list.length ? `<span class="text-[10px] font-bold text-desk-muted">${list.length}</span>` : ''}
+                <div class="flex items-center gap-1">
+                  ${divList.length ? `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400" title="배당락일"></span>` : ''}
+                  ${list.length ? `<span class="text-[10px] font-bold text-desk-muted">${list.length}</span>` : ''}
+                </div>
               </div>
-              <div class="space-y-1 w-full overflow-hidden">${pills}${more}</div>
+              <div class="space-y-1 w-full overflow-hidden">${divPills}${pills}${more}</div>
             </button>
           `;
         }
         document.getElementById('calendar-grid').innerHTML = html;
       }
 
-      function renderDailyTodo() {
+      function renderDailyTodo(ledgerArg) {
+        const ledger = ledgerArg || computeLedger(state.trades);
         document.getElementById('selected-date-title').textContent = formatDateKorean(state.selectedDate);
         const list = state.trades
           .filter(t => t.date === state.selectedDate)
           .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         document.getElementById('selected-date-count').textContent = `${list.length}건`;
 
+        // 선택한 날짜가 배당락일인 보유 종목 확인
+        const [selY, selM] = state.selectedDate.split('-').map(Number);
+        const dayExDivs = [];
+        Object.values(ledger.holdings || {}).forEach(h => {
+          const dInfo = getStockDividendInfo(h.code, h.market);
+          const exIso = getExDateInMonth(dInfo, selY, selM - 1);
+          if (exIso === state.selectedDate) dayExDivs.push({ holding: h, div: dInfo });
+        });
+
+        const exBannerHtml = dayExDivs.map(({ holding, div }) => {
+          const estNative = holding.qty * div.perShare;
+          const mult = isUSDMarket(holding.market) ? (Number(state.settings.fxRate) || 1380) : 1;
+          const estKRW = estNative * mult;
+          return `
+            <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/35 space-y-1">
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="px-1.5 py-0.5 rounded bg-emerald-500 text-slate-950 text-[10px] font-black shrink-0">배당락일</span>
+                  <strong class="text-white truncate">${escapeHtml(holding.name)}</strong>
+                  <span class="text-[10px] text-emerald-300 font-bold">${escapeHtml(div.freqLabel)}</span>
+                </div>
+                <strong class="text-emerald-400 tabular-nums shrink-0">${formatKRW(estKRW)}</strong>
+              </div>
+              <div class="text-[11px] text-emerald-100/80 tabular-nums">
+                보유 ${holding.qty}주 × 주당 ${formatPrice(div.perShare, holding.market)} · 매수 마감: ${escapeHtml(div.buyDeadline)}
+              </div>
+            </div>
+          `;
+        }).join('');
+
         const container = document.getElementById('daily-trade-list');
-        if (!list.length) {
+        if (!list.length && !dayExDivs.length) {
           container.innerHTML = `
             <div class="py-10 text-center text-xs text-desk-muted space-y-1">
               <div class="text-base">📝</div>
@@ -1960,7 +2367,7 @@
           return;
         }
 
-        container.innerHTML = list.map(t => {
+        container.innerHTML = exBannerHtml + list.map(t => {
           const isBuy = t.type === 'buy';
           const amt = (Number(t.qty) || 0) * (Number(t.price) || 0);
           return `
@@ -1988,7 +2395,11 @@
         }).join('');
       }
 
-      function renderPortfolio(ledger) {
+      function renderPortfolio(ledger, divSummaryArg) {
+        const divSummary = divSummaryArg || computeDividendSummary(ledger);
+        const barDivEl = document.getElementById('pf-bar-div-total');
+        if (barDivEl) barDivEl.textContent = formatKRW(divSummary.annualTotalKRW);
+
         // 요약 숫자
         document.getElementById('pf-sum-cost').textContent = formatKRW(ledger.totalCostKRW);
         document.getElementById('pf-sum-eval').textContent = formatKRW(ledger.totalEvalKRW);
@@ -2037,10 +2448,46 @@
           return;
         }
 
+        const fx = Number(state.settings.fxRate) || 1380;
+        const taxMult = state.divTaxMode === 'after' ? (1 - 0.154) : 1;
         grid.innerHTML = list.map(h => {
           const weight = ledger.totalEvalKRW > 0 ? (h.evalKRW / ledger.totalEvalKRW) * 100 : 0;
           const pnlCls = h.pnlPct > 0 ? 'text-rose-400' : h.pnlPct < 0 ? 'text-blue-400' : 'text-slate-300';
           const checked = state.pfSelectedCodes.has(h.code);
+          const div = getStockDividendInfo(h.code, h.market);
+          const mult = isUSDMarket(h.market) ? fx : 1;
+          let divCardHtml = '';
+          if (div) {
+            const nextKRW = h.qty * div.perShare * taxMult * mult;
+            const annualKRW = h.qty * div.annualPerShare * taxMult * mult;
+            const dBadgeCls = div.dDay <= 14 ? 'bg-emerald-500 text-slate-950 font-black' : 'bg-emerald-500/20 text-emerald-300 font-bold';
+            divCardHtml = `
+              <div class="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 space-y-1.5 text-[11px] tabular-nums">
+                <div class="flex items-center justify-between gap-1.5">
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    <span class="px-1.5 py-0.5 rounded text-[10px] ${dBadgeCls}">${escapeHtml(div.dDayLabel)}</span>
+                    <span class="text-emerald-200 font-bold truncate">배당락 ${escapeHtml(div.nextExDate)}</span>
+                  </div>
+                  <button type="button" data-pf-div="${escapeHtml(h.code)}" class="text-[10px] text-emerald-300/80 hover:text-emerald-200 cursor-pointer underline decoration-dotted shrink-0">${escapeHtml(div.freqLabel)} ✎</button>
+                </div>
+                <div class="flex items-center justify-between gap-2 text-[11px]">
+                  <span class="text-desk-muted">주당 ${formatPrice(div.perShare, h.market)} <span class="text-[10px]">(연 ${formatPrice(div.annualPerShare, h.market)})</span></span>
+                  <strong class="text-emerald-400">총 연 ${formatKRW(annualKRW)}</strong>
+                </div>
+                <div class="flex items-center justify-between text-[10px] text-emerald-200/75">
+                  <span>매수마감 ${escapeHtml(div.buyDeadline)}</span>
+                  <span>다음 회차 ${formatKRW(nextKRW)}</span>
+                </div>
+              </div>
+            `;
+          } else {
+            divCardHtml = `
+              <div class="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-[#0b0e14] border border-desk-border/70 text-[10px] text-desk-muted">
+                <span>등록된 배당 정보 없음</span>
+                <button type="button" data-pf-div="${escapeHtml(h.code)}" class="text-emerald-300 hover:text-emerald-200 font-bold cursor-pointer">+ 배당 설정</button>
+              </div>
+            `;
+          }
           return `
             <div data-pf-card="${escapeHtml(h.code)}" class="p-4 rounded-2xl bg-[#0c1018] border transition-all space-y-3 ${checked ? 'border-rose-500 ring-1 ring-rose-500/40 bg-rose-500/5' : 'border-desk-border hover:border-slate-600'}">
               <div class="flex items-start justify-between gap-2">
@@ -2076,6 +2523,8 @@
                   <div class="font-extrabold ${pnlCls} mt-0.5">${h.pnlPct > 0 ? '+' : ''}${h.pnlPct.toFixed(2)}%</div>
                 </div>
               </div>
+
+              ${divCardHtml}
 
               <div class="space-y-1">
                 <div class="flex items-center justify-between text-[10px] text-desk-muted">
@@ -2130,7 +2579,42 @@
           pill.classList.remove('flex');
           unit.textContent = '₩';
         }
+        updateSelectedStockDivPreview();
         updateSellPreview();
+      }
+
+      function updateSelectedStockDivPreview() {
+        const box = document.getElementById('selected-stock-div-pill');
+        if (!box) return;
+        if (!state.selectedStock) {
+          box.classList.add('hidden');
+          return;
+        }
+        const div = getStockDividendInfo(state.selectedStock.code, state.selectedStock.market);
+        if (!div) {
+          box.classList.add('hidden');
+          return;
+        }
+        const qtyInput = Number(document.getElementById('trade-qty').value) || 0;
+        const ledger = computeLedger(state.trades);
+        const curHolding = ledger.holdings[String(state.selectedStock.code).toUpperCase()];
+        const curQty = curHolding ? curHolding.qty : 0;
+        const mult = isUSDMarket(state.selectedStock.market) ? (Number(state.settings.fxRate) || 1380) : 1;
+
+        document.getElementById('div-pill-summary').textContent =
+          `${div.freqLabel} · 주당 ${formatPrice(div.perShare, state.selectedStock.market)} (연 ${formatPrice(div.annualPerShare, state.selectedStock.market)})`;
+        document.getElementById('div-pill-dday').textContent = `배당락 ${div.nextExDate} (${div.dDayLabel})`;
+
+        let extra = `매수 마감: ${div.buyDeadline}`;
+        if (qtyInput > 0) {
+          const estQty = state.formType === 'buy' ? curQty + qtyInput : Math.max(0, curQty - qtyInput);
+          const estAnnualKRW = estQty * div.annualPerShare * mult;
+          extra += ` · 반영 후 보유 ${estQty}주 기준 연 ${formatKRW(estAnnualKRW)}`;
+        } else if (curQty > 0) {
+          extra += ` · 현재 ${curQty}주 보유 (연 ${formatKRW(curQty * div.annualPerShare * mult)})`;
+        }
+        document.getElementById('div-pill-extra').textContent = extra;
+        box.classList.remove('hidden');
       }
 
       function updateSellPreview() {
@@ -2769,6 +3253,164 @@
         `;
       }
 
+
+      function openDividendModal() {
+        const m = document.getElementById('dividend-modal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+        const ledger = computeLedger(state.trades);
+        renderDividendModal(ledger, computeDividendSummary(ledger));
+      }
+
+      function renderDividendModal(ledgerArg, divSummaryArg) {
+        const ledger = ledgerArg || computeLedger(state.trades);
+        const ds = divSummaryArg || computeDividendSummary(ledger);
+
+        document.querySelectorAll('.div-tax-btn').forEach(btn => {
+          const act = btn.dataset.divTax === state.divTaxMode;
+          btn.className = `div-tax-btn px-2.5 py-1 rounded-md cursor-pointer transition-colors ${act ? 'bg-emerald-600 text-white' : 'text-desk-muted hover:text-white'}`;
+        });
+
+        const maxMonth = Math.max(1, ...ds.monthlyKRW);
+        const taxNote = state.divTaxMode === 'after' ? '세후 (15.4% 공제)' : '세전 기준';
+
+        const monthBarsHtml = ds.monthlyKRW.map((val, idx) => {
+          const pct = val > 0 ? Math.max(8, Math.round((val / maxMonth) * 100)) : 0;
+          return `
+            <div class="flex flex-col items-center gap-1 flex-1 min-w-[24px]">
+              <div class="w-full h-24 rounded-lg bg-desk-panel border border-desk-border/50 flex items-end p-0.5 overflow-hidden" title="${idx + 1}월 예상 배당: ${formatKRW(val)}">
+                <div class="w-full rounded-sm ${val > 0 ? 'bg-gradient-to-t from-emerald-600 to-emerald-400' : ''}" style="height:${pct}%"></div>
+              </div>
+              <span class="text-[10px] font-bold ${val > 0 ? 'text-emerald-300' : 'text-desk-muted'}">${idx + 1}월</span>
+            </div>
+          `;
+        }).join('');
+
+        const heldAll = Object.values(ledger.holdings || {});
+        const nonDivHoldings = heldAll.filter(h => !getStockDividendInfo(h.code, h.market));
+
+        document.getElementById('dividend-report-body').innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs tabular-nums">
+            <div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30">
+              <div class="text-emerald-300 font-bold">예상 연간 총 배당금 (${taxNote})</div>
+              <div class="text-xl font-black text-emerald-400 mt-1">${formatKRW(ds.annualTotalKRW)}</div>
+              <div class="text-[11px] text-emerald-200/80 mt-1">배당 보유 ${ds.items.length}종목</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-[#0b0e14] border border-desk-border">
+              <div class="text-desk-muted">월평균 예상 배당금</div>
+              <div class="text-xl font-black text-white mt-1">${formatKRW(ds.monthlyAvgKRW)}</div>
+              <div class="text-[11px] text-desk-muted mt-1">연간 예상액 ÷ 12개월</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-[#0b0e14] border border-desk-border">
+              <div class="text-desk-muted">매수원금 대비 배당수익률 (YoC)</div>
+              <div class="text-xl font-black text-sky-300 mt-1">${ds.yieldOnCostPct.toFixed(2)}%</div>
+              <div class="text-[11px] text-desk-muted mt-1">총 매수원금 ${formatKRW(ledger.totalCostKRW)} 기준</div>
+            </div>
+          </div>
+
+          <!-- 월별 예상 배당금 차트 -->
+          <div class="p-4 rounded-2xl bg-[#0b0e14] border border-desk-border space-y-2.5">
+            <div class="flex items-center justify-between text-xs">
+              <h4 class="font-extrabold text-white">월별 배당락 기준 예상 배당금 (1월~12월)</h4>
+              <span class="text-[10px] text-desk-muted">막대에 마우스를 올리면 월별 금액이 표시됩니다</span>
+            </div>
+            <div class="flex items-end gap-1.5 overflow-x-auto pt-1">${monthBarsHtml}</div>
+          </div>
+
+          <!-- 다가오는 배당락 일정 & 보유 종목별 총 배당금 -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-extrabold text-desk-muted">보유 배당 종목 일정 &amp; 예상 총 배당금 (배당락 임박순)</h4>
+              <span class="text-[10px] text-desk-muted">※ 배당락일 직전 영업일까지 보유해야 배당 수령 가능</span>
+            </div>
+            ${ds.items.length ? ds.items.map(it => {
+              const d = it.div;
+              const badgeCls = d.dDay <= 14 ? 'bg-emerald-500 text-slate-950 font-black' : 'bg-emerald-500/20 text-emerald-300 font-bold';
+              return `
+                <div class="p-3.5 rounded-xl bg-[#0b0e14] border border-desk-border flex flex-wrap items-center justify-between gap-3 text-xs tabular-nums">
+                  <div class="space-y-1 min-w-0">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="px-1.5 py-0.5 rounded text-[10px] ${badgeCls}">${escapeHtml(d.dDayLabel)}</span>
+                      <strong class="text-white text-sm">${escapeHtml(it.name)}</strong>
+                      <span class="font-mono text-[10px] text-blue-300">${escapeHtml(it.code)}</span>
+                      <span class="px-1.5 py-0.5 rounded bg-desk-card text-[10px] text-emerald-300 font-bold">${escapeHtml(d.freqLabel)}</span>
+                      <span class="text-[10px] text-desk-muted">보유 ${it.qty}주</span>
+                    </div>
+                    <div class="text-[11px] text-desk-muted">
+                      다음 배당락 <strong class="text-emerald-300">${escapeHtml(d.nextExDate)}</strong> (매수 마감 ${escapeHtml(d.buyDeadline)}) · 1주당 ${formatPrice(d.perShare, it.market)} (연 ${formatPrice(d.annualPerShare, it.market)})
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-3 shrink-0">
+                    <div class="text-right">
+                      <div class="text-[10px] text-desk-muted">다음 회차 <strong class="text-slate-200">${formatKRW(it.nextTotalKRW)}</strong></div>
+                      <div class="text-sm font-black text-emerald-400">연 ${formatKRW(it.annualTotalKRW)}</div>
+                      <div class="text-[10px] text-sky-300">원금 수익률 ${it.yocPct.toFixed(2)}%</div>
+                    </div>
+                    <button type="button" data-div-edit="${escapeHtml(it.code)}" class="px-2.5 py-1.5 text-[11px] font-bold text-slate-200 bg-desk-card hover:bg-desk-hover border border-desk-border rounded-lg cursor-pointer">수정</button>
+                  </div>
+                </div>
+              `;
+            }).join('') : `
+              <div class="py-10 text-center text-xs text-desk-muted space-y-1.5">
+                <div class="text-lg">💰</div>
+                <div class="font-bold text-slate-300">현재 보유 중인 배당 종목이 없습니다.</div>
+                <div>삼성전자, 우리금융지주, KB금융, SCHD, TIGER 미국배당다우존스 등을 매수 기록에 추가하면 자동으로 계산됩니다.</div>
+              </div>
+            `}
+          </div>
+
+          ${nonDivHoldings.length ? `
+            <div class="space-y-2 pt-1">
+              <h4 class="text-xs font-extrabold text-desk-muted">배당 정보가 없는 보유 종목 (직접 등록 가능)</h4>
+              <div class="flex flex-wrap gap-2">
+                ${nonDivHoldings.map(h => `
+                  <button type="button" data-div-edit="${escapeHtml(h.code)}" class="px-3 py-1.5 rounded-xl bg-[#0b0e14] hover:bg-desk-hover border border-desk-border text-xs text-slate-200 font-bold cursor-pointer inline-flex items-center gap-1.5">
+                    <span>${escapeHtml(h.name)}</span>
+                    <span class="text-emerald-300 text-[11px]">+ 배당 설정</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+        `;
+      }
+
+      function openDividendEditModal(code) {
+        const key = String(code || '').toUpperCase();
+        state.divEditCode = key;
+        const stock = findStockInfo(key) || { code: key, name: key, market: 'KOSPI' };
+        const div = getStockDividendInfo(key, stock.market);
+
+        document.getElementById('div-edit-title').textContent = `${stock.name} 배당 정보 설정`;
+        document.getElementById('div-edit-unit').textContent = isUSDMarket(stock.market) ? '$' : '₩';
+        const freqEl = document.getElementById('div-edit-freq');
+        const dpsEl = document.getElementById('div-edit-dps');
+        const exEl = document.getElementById('div-edit-exdate');
+        const fieldsBox = document.getElementById('div-edit-fields');
+
+        if (div) {
+          freqEl.value = div.freq;
+          dpsEl.value = div.perShare;
+          exEl.value = div.nextExDate;
+          fieldsBox.classList.remove('hidden');
+        } else {
+          freqEl.value = 'quarterly';
+          dpsEl.value = '';
+          exEl.value = TODAY_ISO;
+          fieldsBox.classList.remove('hidden');
+        }
+
+        const m = document.getElementById('dividend-edit-modal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      }
+
+      function closeDividendEditModal() {
+        const m = document.getElementById('dividend-edit-modal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      }
+
       // =========================================================================
       // 11. 어드민 대시보드 (고유번호 기반 유저 관리)
       // =========================================================================
@@ -3098,7 +3740,10 @@
           updateSellPreview();
           showToast(`${state.selectedStock.name} 현재가(${info.source}) 입력됨`);
         });
-        document.getElementById('trade-qty').addEventListener('input', updateSellPreview);
+        document.getElementById('trade-qty').addEventListener('input', () => {
+          updateSelectedStockDivPreview();
+          updateSellPreview();
+        });
         document.getElementById('trade-price').addEventListener('input', updateSellPreview);
         document.getElementById('btn-cancel-edit').addEventListener('click', resetTradeForm);
 
@@ -3197,9 +3842,7 @@
         const relayCodePreview = document.getElementById('toss-relay-code-preview');
         if (relayCodePreview) relayCodePreview.textContent = TOSS_RELAY_PY_CODE;
 
-        function openTossApiModal() {
-          openAdminModal('toss');
-        }
+
 
         document.querySelectorAll('.toss-tab-btn').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -3440,21 +4083,76 @@
         document.getElementById('portfolio-grid').addEventListener('click', (e) => {
           const priceBtn = e.target.closest('[data-pf-price]');
           if (priceBtn) { openPriceModal(priceBtn.dataset.pfPrice); return; }
+          const divBtn = e.target.closest('[data-pf-div]');
+          if (divBtn) { openDividendEditModal(divBtn.dataset.pfDiv); return; }
           const chartBtn = e.target.closest('[data-pf-chart]');
           if (chartBtn) { toggleChartStudio(true, chartBtn.dataset.pfChart); return; }
           const histBtn = e.target.closest('[data-pf-history]');
           if (histBtn) { openHistoryModal(histBtn.dataset.pfHistory); return; }
         });
 
-        // 차트 토글 & 토스 API 차트 연동 제어
+        // 배당 리포트 & 배당 설정 모달 이벤트
+        document.getElementById('btn-nav-dividend').addEventListener('click', openDividendModal);
+        document.getElementById('btn-open-div-report').addEventListener('click', openDividendModal);
+        document.getElementById('btn-div-close').addEventListener('click', () => {
+          document.getElementById('dividend-modal').classList.add('hidden');
+          document.getElementById('dividend-modal').classList.remove('flex');
+        });
+        document.querySelectorAll('.div-tax-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.divTaxMode = btn.dataset.divTax;
+            renderAll();
+          });
+        });
+        document.getElementById('dividend-report-body').addEventListener('click', (e) => {
+          const editBtn = e.target.closest('[data-div-edit]');
+          if (editBtn) openDividendEditModal(editBtn.dataset.divEdit);
+        });
+        document.getElementById('btn-div-edit-close').addEventListener('click', closeDividendEditModal);
+        document.getElementById('div-edit-freq').addEventListener('change', (e) => {
+          document.getElementById('div-edit-fields').classList.toggle('hidden', e.target.value === 'none');
+        });
+        document.getElementById('btn-div-edit-reset').addEventListener('click', () => {
+          if (state.settings.customDividends) delete state.settings.customDividends[state.divEditCode];
+          saveCurrentDiary();
+          closeDividendEditModal();
+          renderAll();
+          showToast('배당 정보가 기본값으로 복원되었습니다.');
+        });
+        document.getElementById('dividend-edit-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const code = state.divEditCode;
+          if (!code) return;
+          if (!state.settings.customDividends) state.settings.customDividends = {};
+          const freq = document.getElementById('div-edit-freq').value;
+          if (freq === 'none') {
+            state.settings.customDividends[code] = { freq: 'none', perShare: 0 };
+          } else {
+            const perShare = Number(document.getElementById('div-edit-dps').value);
+            const nextExDate = document.getElementById('div-edit-exdate').value;
+            if (!(perShare > 0)) { showToast('1주당 회당 배당금을 올바르게 입력해 주세요.'); return; }
+            if (!nextExDate) { showToast('다음 배당락일을 선택해 주세요.'); return; }
+            const parts = nextExDate.split('-').map(Number);
+            state.settings.customDividends[code] = {
+              freq,
+              perShare,
+              nextExDate,
+              exMonths: buildExMonthsFromAnchor(freq, parts[1]),
+              exDay: parts[2],
+            };
+          }
+          saveCurrentDiary();
+          closeDividendEditModal();
+          renderAll();
+          showToast('배당 정보가 저장되었습니다.');
+        });
+
+        // 차트 토글 & 차트 제어
         document.getElementById('btn-toggle-chart').addEventListener('click', () => toggleChartStudio());
         document.getElementById('chart-collapsed-banner').addEventListener('click', () => toggleChartStudio(true));
         document.getElementById('btn-hide-chart').addEventListener('click', () => toggleChartStudio(false));
         document.getElementById('btn-chart-manual-price').addEventListener('click', () => openPriceModal(state.chartCode));
-        document.getElementById('btn-chart-toss-cfg').addEventListener('click', openTossApiModal);
-        document.getElementById('btn-chart-guide-connect').addEventListener('click', openTossApiModal);
         document.getElementById('btn-chart-refresh-toss').addEventListener('click', () => syncActiveChartWithToss(true));
-        document.getElementById('btn-chart-guide-retry').addEventListener('click', () => syncActiveChartWithToss(true));
 
         // 봉 주기 전환 (1분/5분/15분/1시간/일봉/주봉) -> 토스 API 즉시 조회
         document.querySelectorAll('.chart-interval-btn').forEach(btn => {
@@ -3574,54 +4272,65 @@
           if (state.chartVisible) renderChartStudio(computeLedger(state.trades));
         });
 
-        // 백업 / 복원 모달
-        document.getElementById('btn-open-backup').addEventListener('click', () => {
-          document.getElementById('backup-modal').classList.remove('hidden');
-          document.getElementById('backup-modal').classList.add('flex');
+        // 고유번호 연동 모달
+        function openUidSyncModal() {
+          document.getElementById('sync-my-uid-display').textContent = state.myUid;
+          document.getElementById('input-load-uid').value = '';
+          const errEl = document.getElementById('sync-load-error');
+          errEl.textContent = '';
+          errEl.classList.add('hidden');
+          const m = document.getElementById('backup-modal');
+          m.classList.remove('hidden');
+          m.classList.add('flex');
+        }
+        const closeUidSyncModal = () => {
+          const m = document.getElementById('backup-modal');
+          m.classList.add('hidden');
+          m.classList.remove('flex');
+        };
+        document.getElementById('btn-open-backup').addEventListener('click', openUidSyncModal);
+        document.getElementById('nav-my-uid-badge').addEventListener('click', openUidSyncModal);
+        document.getElementById('btn-backup-close').addEventListener('click', closeUidSyncModal);
+
+        document.getElementById('btn-copy-my-uid').addEventListener('click', () => {
+          const ta = document.createElement('textarea');
+          ta.value = state.myUid;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand('copy');
+            showToast(`고유번호(${state.myUid})가 복사되었습니다.`);
+          } catch (_e) {
+            showToast('복사에 실패했습니다. 고유번호를 직접 선택해 복사해 주세요.');
+          } finally {
+            ta.remove();
+          }
         });
-        document.getElementById('btn-backup-close').addEventListener('click', () => {
-          document.getElementById('backup-modal').classList.add('hidden');
-          document.getElementById('backup-modal').classList.remove('flex');
+
+        document.getElementById('btn-issue-new-uid').addEventListener('click', () => {
+          const ok = window.confirm(
+            `새 고유번호를 발급하면 기존 고유번호(${state.myUid})와 저장된 모든 기록이 영구 삭제됩니다.\n계속 진행할까요?`
+          );
+          if (!ok) return;
+          const { newUid, prevUid } = issueNewUniqueId();
+          document.getElementById('sync-my-uid-display').textContent = newUid;
+          showToast(`기존 번호(${prevUid}) 삭제 후 새 고유번호(${newUid})가 발급되었습니다.`);
         });
-        document.getElementById('btn-export-json').addEventListener('click', () => {
-          const payload = {
-            exportedAt: new Date().toISOString(),
-            trades: state.trades,
-            customStocks: state.customStocks,
-            drawingsByCode: state.drawingsByCode,
-            settings: state.settings,
-          };
-          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-          const a = document.createElement('a');
-          a.href = URL.createObjectURL(blob);
-          a.download = `StockDiary_Backup_${TODAY_ISO}.json`;
-          a.click();
-          showToast('JSON 백업 파일이 다운로드되었습니다.');
-        });
-        document.getElementById('btn-import-json').addEventListener('click', () => document.getElementById('input-import-json').click());
-        document.getElementById('input-import-json').addEventListener('change', (e) => {
-          const file = e.target.files && e.target.files[0];
-          if (!file) return;
-          const reader = new FileReader();
-          reader.onload = () => {
-            try {
-              const data = JSON.parse(reader.result);
-              if (!Array.isArray(data.trades)) throw new Error('Invalid format');
-              state.trades = data.trades;
-              state.customStocks = Array.isArray(data.customStocks) ? data.customStocks : [];
-              state.drawingsByCode = data.drawingsByCode || {};
-              if (data.settings) state.settings = { ...state.settings, ...data.settings };
-              saveCurrentDiary();
-              renderAll();
-              document.getElementById('backup-modal').classList.add('hidden');
-              document.getElementById('backup-modal').classList.remove('flex');
-              showToast('백업 파일이 복원되었습니다.');
-            } catch (_err) {
-              showToast('올바른 StockDiary 백업 JSON 파일이 아닙니다.');
-            }
-          };
-          reader.readAsText(file);
-          e.target.value = '';
+
+        document.getElementById('sync-load-uid-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const inputVal = document.getElementById('input-load-uid').value.trim();
+          const errEl = document.getElementById('sync-load-error');
+          const res = loadDiaryByUniqueId(inputVal);
+          if (!res.ok) {
+            errEl.textContent = res.error;
+            errEl.classList.remove('hidden');
+            return;
+          }
+          closeUidSyncModal();
+          showToast(`고유번호(${res.uid}) 다이어리를 불러왔습니다.`);
         });
 
         // 전체 초기화 모달
