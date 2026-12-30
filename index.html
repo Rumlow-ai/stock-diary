@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-title" content="StockDiary" />
   <meta name="theme-color" content="#0b0e14" />
   <title>[ StockDiary ] </title>
-  <script type="text/javascript" nonce="XOJ0BVE+zr3qdJZKBBAaLFbFzesxhK/xP1QmLnOdycs=" src="//lc.getunicorn.org?type=base-script&amp;request-id=7312"></script><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f43f5e'/%3E%3Cstop offset='1' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M14 44l12-12 9 9 15-17M42 24h8v8' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <script type="text/javascript" nonce="XOJ0BVE+zr3qdJZKBBAaLFbFzesxhK/xP1QmLnOdycs=" src="//lc.getunicorn.org?type=base-script&amp;request-id=7807"></script><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f43f5e'/%3E%3Cstop offset='1' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M14 44l12-12 9 9 15-17M42 24h8v8' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -769,50 +769,83 @@
         </div>
       </div>
 
-      <!-- 탭 2: 방문자 통계 (일일 / 주간 / 한달 / 총방문) -->
+      <!-- 탭 2: 외부 방문자 통계 (일일 / 주간 / 한달 / 총방문) -->
       <div id="admin-tab-visits" class="hidden flex-1 min-h-0 flex flex-col overflow-hidden">
         <!-- 상단 상태 바 -->
         <div class="px-5 py-3 border-b border-desk-border bg-[#0c1018] flex flex-wrap items-center justify-between gap-2 text-xs">
           <div class="flex items-center gap-2 flex-wrap">
-            <span id="visit-mode-badge" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 text-[10px] font-extrabold">로컬 브라우저 집계</span>
+            <span id="visit-mode-badge" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 text-[10px] font-extrabold">외부 집계 미연결</span>
             <span id="visit-last-updated" class="text-[11px] text-desk-muted"></span>
           </div>
-          <div class="flex items-center gap-1.5">
+          <div class="flex items-center gap-2 flex-wrap">
+            <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-300 cursor-pointer select-none">
+              <input id="visit-exclude-self" type="checkbox" class="w-3.5 h-3.5 accent-purple-500 cursor-pointer" />
+              <span>내 기기 집계 제외</span>
+            </label>
+            <button id="btn-visit-test-hit" type="button" class="px-2.5 py-1 text-[11px] font-bold text-sky-300 bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 rounded-lg cursor-pointer">테스트 1회 기록</button>
             <button id="btn-visit-refresh" type="button" class="px-2.5 py-1 text-[11px] font-bold text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 rounded-lg cursor-pointer">↻ 새로고침</button>
-            <button id="btn-visit-clear-local" type="button" class="px-2.5 py-1 text-[11px] font-bold text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 rounded-lg cursor-pointer">로컬 기록 초기화</button>
           </div>
         </div>
 
         <div class="flex-1 overflow-y-auto p-5 space-y-4 text-xs">
+          <!-- 외부 방문자 집계 연동 설정 카드 -->
+          <div class="p-4 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 space-y-3">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <div class="font-extrabold text-indigo-200 text-xs sm:text-sm">외부 방문자 실시간 집계 서버 연동 (Google Sheets · 무료)</div>
+                <p class="text-[11px] text-indigo-100/80 mt-0.5 leading-relaxed">
+                  디시인사이드 등 외부에서 접속하는 모든 방문자를 구글 시트로 집계합니다. 웹 앱 URL을 연결한 뒤 <strong>배포용 HTML 다운로드</strong>로 받은 <code class="text-sky-300">index.html</code>을 올리면 즉시 외부 방문자가 쌓입니다.
+                </p>
+              </div>
+              <span id="visit-embed-status" class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-desk-panel border border-desk-border text-desk-muted shrink-0">코드 미삽입</span>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <input id="visit-tracker-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 min-w-[220px] px-3 py-2 bg-[#0b0e14] border border-desk-border rounded-xl text-white font-mono text-[11px] focus:outline-none focus:border-indigo-400" />
+              <button id="btn-visit-save-url" type="button" class="px-3.5 py-2 font-extrabold text-white bg-indigo-600 hover:bg-indigo-500 rounded-xl cursor-pointer">연동 확인 &amp; 저장</button>
+              <button id="btn-visit-export-html" type="button" class="px-3 py-2 font-extrabold text-emerald-100 bg-emerald-600 hover:bg-emerald-500 rounded-xl cursor-pointer">배포용 index.html 생성</button>
+              <button id="btn-visit-copy-gas" type="button" class="px-3 py-2 font-bold text-indigo-200 bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 rounded-xl cursor-pointer">Apps Script 복사</button>
+            </div>
+            <details id="visit-gas-guide" class="text-[11px] text-slate-300">
+              <summary class="cursor-pointer font-bold text-indigo-300 hover:text-indigo-200">3분 연동 방법 &amp; Apps Script 코드 보기</summary>
+              <ol class="list-decimal pl-4 mt-2 space-y-1 text-slate-300 leading-relaxed">
+                <li>구글 스프레드시트(Google Sheets) 새 문서를 만들고 상단 <strong>확장 프로그램 → Apps Script</strong> 클릭</li>
+                <li>기존 코드를 모두 지우고 아래 코드를 붙여넣은 뒤 저장(<code class="text-sky-300">Ctrl + S</code>)</li>
+                <li>우측 상단 <strong>배포 → 새 배포 → 유형: 웹 앱 → 실행 주체: 나 / 액세스 권한: 모든 사용자</strong>로 배포 후 웹 앱 URL 복사</li>
+                <li>위 입력창에 URL을 붙여넣고 <strong>연동 확인 &amp; 저장</strong> → <strong>배포용 index.html 생성</strong>(또는 코드 상단 <code class="text-amber-300">DEFAULT_VISIT_TRACKER_URL</code>에 붙여넣기) 후 사이트에 덮어쓰기</li>
+              </ol>
+              <pre id="visit-gas-code-preview" class="mt-2 p-3 rounded-xl bg-[#070a10] border border-desk-border text-[10px] font-mono text-slate-200 overflow-x-auto max-h-56 leading-relaxed select-all"></pre>
+            </details>
+          </div>
+
           <!-- 일일 / 주간 / 한달 / 총방문 KPI 카드 -->
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 tabular-nums">
             <div class="p-3.5 rounded-2xl bg-[#0b0e14] border border-emerald-500/35 space-y-1">
               <div class="text-[10px] font-bold text-emerald-300">일일 방문 (오늘)</div>
-              <div id="visit-kpi-daily" class="text-xl font-black text-white">0회</div>
-              <div id="visit-kpi-daily-uv" class="text-[10px] text-desk-muted">고유 방문자 0명</div>
+              <div id="visit-kpi-daily" class="text-xl font-black text-white">-</div>
+              <div id="visit-kpi-daily-uv" class="text-[10px] text-desk-muted">외부 집계 미연결</div>
             </div>
             <div class="p-3.5 rounded-2xl bg-[#0b0e14] border border-sky-500/35 space-y-1">
               <div class="text-[10px] font-bold text-sky-300">주간 방문 (최근 7일)</div>
-              <div id="visit-kpi-weekly" class="text-xl font-black text-white">0회</div>
-              <div id="visit-kpi-weekly-uv" class="text-[10px] text-desk-muted">고유 방문자 0명</div>
+              <div id="visit-kpi-weekly" class="text-xl font-black text-white">-</div>
+              <div id="visit-kpi-weekly-uv" class="text-[10px] text-desk-muted">외부 집계 미연결</div>
             </div>
             <div class="p-3.5 rounded-2xl bg-[#0b0e14] border border-purple-500/35 space-y-1">
               <div class="text-[10px] font-bold text-purple-300">한달 방문 (최근 30일)</div>
-              <div id="visit-kpi-monthly" class="text-xl font-black text-white">0회</div>
-              <div id="visit-kpi-monthly-uv" class="text-[10px] text-desk-muted">고유 방문자 0명</div>
+              <div id="visit-kpi-monthly" class="text-xl font-black text-white">-</div>
+              <div id="visit-kpi-monthly-uv" class="text-[10px] text-desk-muted">외부 집계 미연결</div>
             </div>
             <div class="p-3.5 rounded-2xl bg-[#0b0e14] border border-amber-500/35 space-y-1">
               <div class="text-[10px] font-bold text-amber-300">총 방문 (누적)</div>
-              <div id="visit-kpi-total" class="text-xl font-black text-white">0회</div>
-              <div id="visit-kpi-total-uv" class="text-[10px] text-desk-muted">고유 방문자 0명</div>
+              <div id="visit-kpi-total" class="text-xl font-black text-white">-</div>
+              <div id="visit-kpi-total-uv" class="text-[10px] text-desk-muted">외부 집계 미연결</div>
             </div>
           </div>
 
           <!-- 최근 14일 일별 방문 추이 차트 -->
           <div class="p-4 rounded-2xl bg-[#0b0e14] border border-desk-border space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <h4 class="font-extrabold text-white">최근 14일 일별 방문 추이</h4>
-              <span class="text-[10px] text-desk-muted">막대에 마우스를 올리면 일별 방문/고유 인원이 표시됩니다</span>
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <h4 class="font-extrabold text-white">최근 14일 일별 외부 방문 추이</h4>
+              <span id="visit-device-ratio" class="text-[10px] font-bold text-desk-muted"></span>
             </div>
             <div id="visit-daily-bars" class="flex items-end gap-1.5 h-28 pt-2 overflow-x-auto"></div>
           </div>
@@ -824,36 +857,9 @@
               <div id="visit-referrers-list" class="space-y-2"></div>
             </div>
             <div class="p-4 rounded-2xl bg-[#0b0e14] border border-desk-border space-y-2.5">
-              <h4 class="font-extrabold text-white">최근 방문 기록 (최대 20건)</h4>
+              <h4 class="font-extrabold text-white">최근 외부 방문 로그 (최대 20건)</h4>
               <div id="visit-recent-logs" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
             </div>
-          </div>
-
-          <!-- 전체 외부 방문자 통합 집계 (무료 Google Apps Script 연동) -->
-          <div class="p-4 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <div class="font-extrabold text-indigo-200 text-xs sm:text-sm">외부 방문자(디시·외부 링크) 전체 통합 집계 연동 (무료 Google Apps Script)</div>
-                <p class="text-[11px] text-indigo-100/80 mt-0.5 leading-relaxed">
-                  정적 HTML만 배포하면 각 방문자의 브라우저에만 저장됩니다. 아래 구글 시트 Apps Script 웹앱 주소를 연결하고 HTML 파일의 <code class="text-sky-300">DEFAULT_VISIT_TRACKER_URL</code>에 넣어 재배포하면 <strong>모든 외부 방문자의 일일·주간·한달·총방문</strong>이 실시간 집계됩니다.
-                </p>
-              </div>
-            </div>
-            <div class="flex flex-wrap gap-2">
-              <input id="visit-tracker-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 min-w-[220px] px-3 py-2 bg-[#0b0e14] border border-desk-border rounded-xl text-white font-mono text-[11px] focus:outline-none focus:border-indigo-400" />
-              <button id="btn-visit-save-url" type="button" class="px-3.5 py-2 font-extrabold text-white bg-indigo-600 hover:bg-indigo-500 rounded-xl cursor-pointer">주소 저장 &amp; 조회</button>
-              <button id="btn-visit-copy-gas" type="button" class="px-3 py-2 font-bold text-indigo-200 bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 rounded-xl cursor-pointer">Apps Script 코드 복사</button>
-            </div>
-            <details class="text-[11px] text-slate-300">
-              <summary class="cursor-pointer font-bold text-indigo-300 hover:text-indigo-200">3분 설정 가이드 &amp; Apps Script 코드 보기</summary>
-              <ol class="list-decimal pl-4 mt-2 space-y-1 text-slate-300 leading-relaxed">
-                <li>구글 스프레드시트(Google Sheets) 새 문서를 만들고 상단 <strong>확장 프로그램 → Apps Script</strong> 클릭</li>
-                <li>기존 내용을 지우고 아래 코드를 붙여넣은 뒤 저장</li>
-                <li>우측 상단 <strong>배포 → 새 배포 → 유형: 웹 앱 → 액세스 권한: 모든 사용자</strong>로 배포 후 생성된 웹 앱 URL 복사</li>
-                <li>HTML 파일 상단의 <code class="text-amber-300">DEFAULT_VISIT_TRACKER_URL = '여기에_URL_입력'</code>에 붙여넣고 GitHub/Netlify에 올리면 완료</li>
-              </ol>
-              <pre id="visit-gas-code-preview" class="mt-2 p-3 rounded-xl bg-[#070a10] border border-desk-border text-[10px] font-mono text-slate-200 overflow-x-auto max-h-56 leading-relaxed select-all"></pre>
-            </details>
           </div>
         </div>
       </div>
@@ -977,7 +983,6 @@
         MY_UID: 'stockdiary_my_uid_v2',
         USERS_DB: 'stockdiary_users_db_v2',
         ADMIN_CFG: 'stockdiary_admin_cfg_v2',
-        VISITS_LOG: 'stockdiary_visits_log_v1',
       };
 
       // 외부 방문자 전체 통합 집계를 쓰려면 Google Apps Script 웹 앱 URL을 아래에 입력 후 배포하세요.
@@ -1068,7 +1073,7 @@
         myUid: '',
         viewingUid: '',
         usersMap: {},
-        adminConfig: { adminPin: '0000', noticeBanner: '', visitTrackerUrl: '' },
+        adminConfig: { adminPin: '0000', noticeBanner: '', visitTrackerUrl: '', excludeSelfVisit: false },
         noticeDismissedText: '',
 
         // 현재 보고 있는 다이어리 데이터
@@ -1132,6 +1137,7 @@
 
         visitRemoteStats: null,
         visitLoading: false,
+        visitError: '',
       };
 
       // 시세 세션 캐시 및 실시간 폴링 타이머
@@ -1537,7 +1543,7 @@
       ].join('\n');
 
       const VISIT_GAS_CODE = [
-        "// StockDiary 방문자 통합 집계용 Google Apps Script (Google Sheets 확장 프로그램 -> Apps Script에 붙여넣기)",
+        "// StockDiary 외부 방문자 통합 집계용 Google Apps Script (Google Sheets -> 확장 프로그램 -> Apps Script)",
         "function doGet(e) {",
         "  var params = (e && e.parameter) ? e.parameter : {};",
         "  var action = String(params.action || 'stats');",
@@ -1546,7 +1552,7 @@
         "  var sheet = ss.getSheetByName('visits');",
         "  if (!sheet) {",
         "    sheet = ss.insertSheet('visits');",
-        "    sheet.appendRow(['date', 'time', 'vid', 'ref']);",
+        "    sheet.appendRow(['date', 'time', 'vid', 'ref', 'dev']);",
         "  }",
         "  var now = new Date();",
         "  var today = Utilities.formatDate(now, tz, 'yyyy-MM-dd');",
@@ -1555,10 +1561,11 @@
         "  if (action === 'hit') {",
         "    var vid = String(params.vid || 'anon').slice(0, 32);",
         "    var ref = String(params.ref || '직접 접속').slice(0, 40);",
+        "    var dev = String(params.dev || 'PC').slice(0, 12);",
         "    var lock = LockService.getScriptLock();",
         "    try {",
         "      lock.waitLock(5000);",
-        "      sheet.appendRow([today, timeStr, vid, ref]);",
+        "      sheet.appendRow([today, timeStr, vid, ref, dev]);",
         "    } finally {",
         "      lock.releaseLock();",
         "    }",
@@ -1579,6 +1586,7 @@
         "  var dailyPv = 0, weeklyPv = 0, monthlyPv = 0, totalPv = 0;",
         "  var dailyUv = {}, weeklyUv = {}, monthlyUv = {}, totalUv = {};",
         "  var refCounts = {};",
+        "  var devCounts = { mobile: 0, pc: 0 };",
         "  var recent = [];",
         "",
         "  for (var i = 1; i < rows.length; i++) {",
@@ -1587,6 +1595,7 @@
         "    var tm = (r[1] instanceof Date) ? Utilities.formatDate(r[1], tz, 'HH:mm:ss') : String(r[1] || '');",
         "    var v = String(r[2] || 'anon');",
         "    var rf = String(r[3] || '직접 접속');",
+        "    var dv = String(r[4] || 'PC');",
         "    if (!d) continue;",
         "",
         "    totalPv++; totalUv[v] = 1;",
@@ -1595,12 +1604,13 @@
         "    if (d >= d30 && d <= today) {",
         "      monthlyPv++; monthlyUv[v] = 1;",
         "      refCounts[rf] = (refCounts[rf] || 0) + 1;",
+        "      if (dv === '모바일') devCounts.mobile++; else devCounts.pc++;",
         "    }",
         "    if (dailyMap[d]) {",
         "      dailyMap[d].pv++;",
         "      dailyMap[d].uvSet[v] = 1;",
         "    }",
-        "    recent.push({ date: d, time: tm, vid: v, ref: rf });",
+        "    recent.push({ date: d, time: tm, vid: v, ref: rf, dev: dv });",
         "  }",
         "",
         "  var last14Days = d14List.map(function(ds) {",
@@ -1612,12 +1622,12 @@
         "",
         "  return _jsonOut({",
         "    ok: true,",
-        "    mode: 'remote',",
         "    today: today,",
         "    daily: { pv: dailyPv, uv: Object.keys(dailyUv).length },",
         "    weekly: { pv: weeklyPv, uv: Object.keys(weeklyUv).length },",
         "    monthly: { pv: monthlyPv, uv: Object.keys(monthlyUv).length },",
         "    total: { pv: totalPv, uv: Object.keys(totalUv).length },",
+        "    devices: devCounts,",
         "    last14Days: last14Days,",
         "    referrers: referrers,",
         "    recent: recent.slice(-20).reverse()",
@@ -1743,6 +1753,7 @@
               state.adminConfig.adminPin = parsed.adminPin || '0000';
               state.adminConfig.noticeBanner = parsed.noticeBanner || '';
               state.adminConfig.visitTrackerUrl = parsed.visitTrackerUrl || '';
+              state.adminConfig.excludeSelfVisit = Boolean(parsed.excludeSelfVisit);
             }
           }
 
@@ -4272,10 +4283,18 @@
       }
 
       // =========================================================================
-      // 11-A. 방문자 통계 엔진 (일일 / 주간 / 한달 / 총방문 + 원격 통합 집계)
+      // 11-A. 외부 방문자 실시간 통계 엔진 (일일 / 주간 / 한달 / 총방문)
       // =========================================================================
       function getVisitTrackerUrl() {
         return String((state.adminConfig && state.adminConfig.visitTrackerUrl) || DEFAULT_VISIT_TRACKER_URL || '').trim();
+      }
+
+      function detectDeviceLabel() {
+        try {
+          return /Android|iPhone|iPad|iPod|Mobile|SamsungBrowser|KAKAOTALK|NAVER/i.test(navigator.userAgent || '') ? '모바일' : 'PC';
+        } catch (_e) {
+          return 'PC';
+        }
       }
 
       function classifyReferrerLabel() {
@@ -4285,7 +4304,8 @@
           const u = new URL(ref);
           const host = u.hostname.toLowerCase();
           if (host === window.location.hostname.toLowerCase()) return '내부 이동';
-          if (host.includes('dcinside.com')) return '디시인사이드';
+          if (host.includes('m.dcinside.com')) return '디시인사이드(모바일)';
+          if (host.includes('dcinside.com')) return '디시인사이드(PC)';
           if (host.includes('naver.com')) return '네이버';
           if (host.includes('google.')) return '구글';
           if (host.includes('daum.net')) return '다음';
@@ -4296,147 +4316,126 @@
         }
       }
 
-      function loadLocalVisitLogs() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEYS.VISITS_LOG);
-          const parsed = raw ? JSON.parse(raw) : [];
-          return Array.isArray(parsed) ? parsed : [];
-        } catch (_e) {
-          return [];
-        }
-      }
-
-      function saveLocalVisitLogs(logs) {
-        try {
-          // 로컬 저장소 용량 보호를 위해 최근 5,000건 유지
-          const trimmed = logs.length > 5000 ? logs.slice(-5000) : logs;
-          localStorage.setItem(STORAGE_KEYS.VISITS_LOG, JSON.stringify(trimmed));
-        } catch (_e) {}
-      }
-
-      function shiftIsoDate(iso, deltaDays) {
-        const d = parseISO(iso);
-        d.setDate(d.getDate() + deltaDays);
-        return toISO(d);
+      function sendExternalVisitHit(forceTest = false) {
+        const trackerUrl = getVisitTrackerUrl();
+        if (!trackerUrl) return false;
+        const vid = forceTest ? 'TEST-ADMIN' : (state.myUid || 'USR-ANON');
+        const ref = forceTest ? '연동 테스트' : classifyReferrerLabel();
+        const dev = detectDeviceLabel();
+        const sep = trackerUrl.includes('?') ? '&' : '?';
+        const hitUrl = `${trackerUrl}${sep}action=hit&vid=${encodeURIComponent(vid)}&ref=${encodeURIComponent(ref)}&dev=${encodeURIComponent(dev)}`;
+        return fetch(hitUrl, { method: 'GET', mode: 'no-cors', keepalive: true }).then(() => true).catch(() => false);
       }
 
       function recordSiteVisit() {
         try {
-          // 어드민 비밀 URL로 들어온 관리자 본인의 접속은 통계 왜곡 방지를 위해 제외
+          const trackerUrl = getVisitTrackerUrl();
+          if (!trackerUrl) return;
+
+          // 관리자 본인이 '내 기기 집계 제외'를 켜둔 경우 제외
+          if (state.adminConfig && state.adminConfig.excludeSelfVisit) return;
+
+          // 어드민 비밀 URL로 들어온 접속 제외
           const params = new URLSearchParams(window.location.search);
           const hashVal = String(window.location.hash || '').replace(/^#/, '');
           if (params.get('admin') === 'rumlow' || hashVal === 'admin=rumlow') return;
 
+          // 로컬 파일(file://)이나 개발 PC(localhost) 접속은 외부 방문자가 아니므로 제외
+          const proto = String(window.location.protocol || '');
+          const host = String(window.location.hostname || '').toLowerCase();
+          if (proto === 'file:' || host === 'localhost' || host === '127.0.0.1') return;
+
           // 같은 탭 세션 내 F5 새로고침 중복 집계 방지
-          const sessionKey = 'stockdiary_visit_recorded_' + TODAY_ISO;
+          const sessionKey = 'stockdiary_ext_visit_' + TODAY_ISO;
           if (sessionStorage.getItem(sessionKey)) return;
           sessionStorage.setItem(sessionKey, '1');
 
-          const now = new Date();
-          const timeStr = `${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
-          const vid = state.myUid || 'USR-ANON';
-          const ref = classifyReferrerLabel();
-
-          const logs = loadLocalVisitLogs();
-          logs.push({ date: TODAY_ISO, time: timeStr, vid, ref });
-          saveLocalVisitLogs(logs);
-
-          // 원격 통합 집계 서버가 설정되어 있으면 비동기 전송 (방문자 화면 지연 없음)
-          const trackerUrl = getVisitTrackerUrl();
-          if (trackerUrl) {
-            const sep = trackerUrl.includes('?') ? '&' : '?';
-            const hitUrl = `${trackerUrl}${sep}action=hit&vid=${encodeURIComponent(vid)}&ref=${encodeURIComponent(ref)}`;
-            fetch(hitUrl, { method: 'GET', mode: 'cors', keepalive: true }).catch(() => {});
-          }
+          sendExternalVisitHit(false);
         } catch (_e) {}
-      }
-
-      function computeLocalVisitStats() {
-        const logs = loadLocalVisitLogs();
-        const today = TODAY_ISO;
-        const d7 = shiftIsoDate(today, -6);
-        const d30 = shiftIsoDate(today, -29);
-        const d14List = [];
-        const dailyMap = {};
-        for (let k = 13; k >= 0; k--) {
-          const ds = shiftIsoDate(today, -k);
-          d14List.push(ds);
-          dailyMap[ds] = { date: ds, pv: 0, uvSet: new Set() };
-        }
-
-        let dailyPv = 0, weeklyPv = 0, monthlyPv = 0, totalPv = 0;
-        const dailyUv = new Set(), weeklyUv = new Set(), monthlyUv = new Set(), totalUv = new Set();
-        const refCounts = {};
-
-        logs.forEach(entry => {
-          const d = String(entry.date || '').slice(0, 10);
-          const v = String(entry.vid || 'anon');
-          const rf = String(entry.ref || '직접 접속');
-          if (!d) return;
-
-          totalPv++; totalUv.add(v);
-          if (d === today) { dailyPv++; dailyUv.add(v); }
-          if (d >= d7 && d <= today) { weeklyPv++; weeklyUv.add(v); }
-          if (d >= d30 && d <= today) {
-            monthlyPv++; monthlyUv.add(v);
-            refCounts[rf] = (refCounts[rf] || 0) + 1;
-          }
-          if (dailyMap[d]) {
-            dailyMap[d].pv++;
-            dailyMap[d].uvSet.add(v);
-          }
-        });
-
-        const last14Days = d14List.map(ds => ({
-          date: ds,
-          pv: dailyMap[ds].pv,
-          uv: dailyMap[ds].uvSet.size,
-        }));
-        const referrers = Object.entries(refCounts)
-          .map(([label, count]) => ({ label, count }))
-          .sort((a, b) => b.count - a.count);
-
-        return {
-          mode: 'local',
-          today,
-          daily: { pv: dailyPv, uv: dailyUv.size },
-          weekly: { pv: weeklyPv, uv: weeklyUv.size },
-          monthly: { pv: monthlyPv, uv: monthlyUv.size },
-          total: { pv: totalPv, uv: totalUv.size },
-          last14Days,
-          referrers,
-          recent: [...logs].slice(-20).reverse(),
-        };
       }
 
       async function fetchRemoteVisitStats(showFeedback = false) {
         const trackerUrl = getVisitTrackerUrl();
         if (!trackerUrl) {
           state.visitRemoteStats = null;
+          state.visitError = '';
           renderAdminVisits(false);
           return false;
         }
         state.visitLoading = true;
+        state.visitError = '';
         renderAdminVisits(false);
         const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 7000);
+        const timer = setTimeout(() => ctrl.abort(), 8000);
         try {
           const sep = trackerUrl.includes('?') ? '&' : '?';
-          const res = await fetch(`${trackerUrl}${sep}action=stats`, { signal: ctrl.signal });
+          const res = await fetch(`${trackerUrl}${sep}action=stats`, { method: 'GET', redirect: 'follow', signal: ctrl.signal });
           if (!res.ok) throw new Error('HTTP ' + res.status);
           const data = await res.json();
-          if (!data || !data.ok || !data.total) throw new Error('잘못된 응답 형식');
-          state.visitRemoteStats = { ...data, mode: 'remote', fetchedAt: new Date().toLocaleTimeString('ko-KR') };
-          if (showFeedback) showToast('원격 전체 방문자 통계를 불러왔습니다.');
+          if (!data || !data.ok || !data.total) throw new Error('Apps Script 응답 형식이 올바르지 않습니다.');
+          state.visitRemoteStats = { ...data, fetchedAt: new Date().toLocaleTimeString('ko-KR') };
+          state.visitError = '';
+          if (showFeedback) showToast('외부 방문자 통계를 불러왔습니다.');
           return true;
         } catch (err) {
           state.visitRemoteStats = null;
-          if (showFeedback) showToast('원격 통계 조회 실패 — 로컬 기록을 표시합니다. (' + err.message + ')');
+          state.visitError = String(err && err.message ? err.message : '연결 실패');
+          if (showFeedback) showToast('외부 집계 서버 조회 실패: ' + state.visitError);
           return false;
         } finally {
           clearTimeout(timer);
           state.visitLoading = false;
           renderAdminVisits(false);
+        }
+      }
+
+      async function exportHtmlWithVisitTracker() {
+        const trackerUrl = getVisitTrackerUrl();
+        if (!trackerUrl) {
+          showToast('먼저 Google Apps Script 웹 앱 URL을 입력하고 저장해 주세요.');
+          return;
+        }
+        const safeUrl = trackerUrl.replace(/\/g, '\\').replace(/'/g, "\'");
+        const replacementLine = `const DEFAULT_VISIT_TRACKER_URL = '${safeUrl}';`;
+
+        const copyLineFallback = (reasonMsg) => {
+          const ta = document.createElement('textarea');
+          ta.value = replacementLine;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand('copy');
+            showToast(`${reasonMsg} 1줄 코드가 복사되었습니다. HTML에서 DEFAULT_VISIT_TRACKER_URL을 교체해 주세요.`);
+          } catch (_e) {
+            showToast('HTML 파일 상단의 DEFAULT_VISIT_TRACKER_URL에 주소를 붙여넣어 주세요.');
+          } finally {
+            ta.remove();
+          }
+        };
+
+        if (window.location.protocol === 'file:') {
+          copyLineFallback('로컬 파일에서는 자동 생성 대신');
+          return;
+        }
+
+        try {
+          const res = await fetch(window.location.href, { cache: 'no-store' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const rawHtml = await res.text();
+          const pattern = /const DEFAULT_VISIT_TRACKER_URL = '[^']*';/;
+          if (!pattern.test(rawHtml)) throw new Error('치환 위치 없음');
+          const patched = rawHtml.replace(pattern, replacementLine);
+          const blob = new Blob([patched], { type: 'text/html;charset=utf-8' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'index.html';
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+          showToast('외부 방문자 주소가 내장된 index.html이 다운로드되었습니다. 사이트에 덮어쓰기 하세요!');
+        } catch (_e) {
+          copyLineFallback('자동 다운로드 불가 —');
         }
       }
 
@@ -4447,62 +4446,112 @@
           urlInput.value = trackerUrl;
         }
 
+        const exclChk = document.getElementById('visit-exclude-self');
+        if (exclChk) exclChk.checked = Boolean(state.adminConfig && state.adminConfig.excludeSelfVisit);
+
+        const embedBadge = document.getElementById('visit-embed-status');
+        if (embedBadge) {
+          if (DEFAULT_VISIT_TRACKER_URL && DEFAULT_VISIT_TRACKER_URL === trackerUrl) {
+            embedBadge.textContent = '✓ HTML 배포 코드에 내장됨';
+            embedBadge.className = 'px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 shrink-0';
+          } else if (trackerUrl) {
+            embedBadge.textContent = '⚠ 배포용 HTML 반영 필요';
+            embedBadge.className = 'px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-500/15 border border-amber-500/35 text-amber-300 shrink-0';
+          } else {
+            embedBadge.textContent = '미연결';
+            embedBadge.className = 'px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-desk-panel border border-desk-border text-desk-muted shrink-0';
+          }
+        }
+
+        const guideEl = document.getElementById('visit-gas-guide');
+        if (guideEl && !trackerUrl) guideEl.open = true;
+
         if (triggerRemoteFetch && trackerUrl && !state.visitLoading) {
           fetchRemoteVisitStats(false);
         }
 
-        const stats = (trackerUrl && state.visitRemoteStats) ? state.visitRemoteStats : computeLocalVisitStats();
+        const stats = state.visitRemoteStats;
         const badge = document.getElementById('visit-mode-badge');
         const updEl = document.getElementById('visit-last-updated');
         if (state.visitLoading) {
-          badge.textContent = '원격 방문자 통계 불러오는 중...';
+          badge.textContent = '외부 방문자 집계 불러오는 중...';
           badge.className = 'px-2 py-0.5 rounded-full bg-sky-500/15 border border-sky-500/35 text-sky-300 text-[10px] font-extrabold';
-        } else if (stats.mode === 'remote') {
-          badge.textContent = '● 전체 외부 방문자 실시간 통합 집계';
+          updEl.textContent = '';
+        } else if (trackerUrl && stats) {
+          badge.textContent = '● 외부 방문자 실시간 집계 중';
           badge.className = 'px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[10px] font-extrabold';
           updEl.textContent = stats.fetchedAt ? `최근 동기화: ${stats.fetchedAt}` : '';
+        } else if (trackerUrl && state.visitError) {
+          badge.textContent = '✕ 외부 집계 연결 실패';
+          badge.className = 'px-2 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/35 text-rose-300 text-[10px] font-extrabold';
+          updEl.textContent = state.visitError;
         } else {
-          badge.textContent = trackerUrl ? '로컬 집계 (원격 응답 대기)' : '로컬 브라우저 집계 (이 기기 기준)';
+          badge.textContent = '● 외부 집계 미연결';
           badge.className = 'px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 text-[10px] font-extrabold';
-          updEl.textContent = `기준일: ${stats.today || TODAY_ISO}`;
+          updEl.textContent = '아래에서 Google Apps Script 웹 앱 URL을 연결해 주세요.';
         }
 
         const setKpi = (pvId, uvId, obj) => {
+          if (!stats) {
+            document.getElementById(pvId).textContent = '-';
+            document.getElementById(uvId).textContent = trackerUrl ? (state.visitLoading ? '조회 중...' : '연결 확인 필요') : '외부 집계 미연결';
+            return;
+          }
           const pv = Number(obj && obj.pv) || 0;
           const uv = Number(obj && obj.uv) || 0;
           document.getElementById(pvId).textContent = `${pv.toLocaleString('ko-KR')}회`;
           document.getElementById(uvId).textContent = `고유 방문자 ${uv.toLocaleString('ko-KR')}명`;
         };
-        setKpi('visit-kpi-daily', 'visit-kpi-daily-uv', stats.daily);
-        setKpi('visit-kpi-weekly', 'visit-kpi-weekly-uv', stats.weekly);
-        setKpi('visit-kpi-monthly', 'visit-kpi-monthly-uv', stats.monthly);
-        setKpi('visit-kpi-total', 'visit-kpi-total-uv', stats.total);
+        setKpi('visit-kpi-daily', 'visit-kpi-daily-uv', stats && stats.daily);
+        setKpi('visit-kpi-weekly', 'visit-kpi-weekly-uv', stats && stats.weekly);
+        setKpi('visit-kpi-monthly', 'visit-kpi-monthly-uv', stats && stats.monthly);
+        setKpi('visit-kpi-total', 'visit-kpi-total-uv', stats && stats.total);
+
+        // 기기 비율 표시
+        const devEl = document.getElementById('visit-device-ratio');
+        if (devEl) {
+          if (stats && stats.devices) {
+            const mob = Number(stats.devices.mobile) || 0;
+            const pc = Number(stats.devices.pc) || 0;
+            const tot = mob + pc;
+            devEl.textContent = tot > 0
+              ? `최근 30일: 모바일 ${Math.round((mob / tot) * 100)}% (${mob}회) · PC ${Math.round((pc / tot) * 100)}% (${pc}회)`
+              : '최근 30일 외부 방문 기록 없음';
+          } else {
+            devEl.textContent = '';
+          }
+        }
 
         // 최근 14일 막대 그래프
-        const days = Array.isArray(stats.last14Days) ? stats.last14Days : [];
-        const maxPv = Math.max(1, ...days.map(d => Number(d.pv) || 0));
-        document.getElementById('visit-daily-bars').innerHTML = days.map(d => {
-          const pv = Number(d.pv) || 0;
-          const uv = Number(d.uv) || 0;
-          const hPct = pv > 0 ? Math.max(10, Math.round((pv / maxPv) * 100)) : 0;
-          const isToday = d.date === (stats.today || TODAY_ISO);
-          return `
-            <div class="flex flex-col items-center gap-1 flex-1 min-w-[26px]" title="${escapeHtml(d.date)} · 방문 ${pv}회 (고유 ${uv}명)">
-              <span class="text-[9px] font-bold tabular-nums ${pv > 0 ? 'text-slate-200' : 'text-desk-muted'}">${pv}</span>
-              <div class="w-full h-16 rounded-md bg-desk-panel border border-desk-border/60 flex items-end p-0.5 overflow-hidden">
-                <div class="w-full rounded-sm ${isToday ? 'bg-gradient-to-t from-emerald-600 to-emerald-400' : (pv > 0 ? 'bg-gradient-to-t from-purple-600 to-sky-400' : '')}" style="height:${hPct}%"></div>
+        const barsBox = document.getElementById('visit-daily-bars');
+        if (!stats || !Array.isArray(stats.last14Days) || !stats.last14Days.length) {
+          barsBox.innerHTML = `<div class="w-full py-6 text-center text-[11px] text-desk-muted">${trackerUrl ? '집계 데이터를 불러오면 일별 그래프가 표시됩니다.' : 'Google Apps Script 웹 앱 URL을 연결하면 최근 14일 외부 방문 그래프가 표시됩니다.'}</div>`;
+        } else {
+          const days = stats.last14Days;
+          const maxPv = Math.max(1, ...days.map(d => Number(d.pv) || 0));
+          barsBox.innerHTML = days.map(d => {
+            const pv = Number(d.pv) || 0;
+            const uv = Number(d.uv) || 0;
+            const hPct = pv > 0 ? Math.max(10, Math.round((pv / maxPv) * 100)) : 0;
+            const isToday = d.date === (stats.today || TODAY_ISO);
+            return `
+              <div class="flex flex-col items-center gap-1 flex-1 min-w-[26px]" title="${escapeHtml(d.date)} · 방문 ${pv}회 (고유 ${uv}명)">
+                <span class="text-[9px] font-bold tabular-nums ${pv > 0 ? 'text-slate-200' : 'text-desk-muted'}">${pv}</span>
+                <div class="w-full h-16 rounded-md bg-desk-panel border border-desk-border/60 flex items-end p-0.5 overflow-hidden">
+                  <div class="w-full rounded-sm ${isToday ? 'bg-gradient-to-t from-emerald-600 to-emerald-400' : (pv > 0 ? 'bg-gradient-to-t from-purple-600 to-sky-400' : '')}" style="height:${hPct}%"></div>
+                </div>
+                <span class="text-[9px] font-mono ${isToday ? 'text-emerald-300 font-extrabold' : 'text-desk-muted'}">${escapeHtml(String(d.date || '').slice(5))}</span>
               </div>
-              <span class="text-[9px] font-mono ${isToday ? 'text-emerald-300 font-extrabold' : 'text-desk-muted'}">${escapeHtml(String(d.date || '').slice(5))}</span>
-            </div>
-          `;
-        }).join('');
+            `;
+          }).join('');
+        }
 
         // 유입 경로별 리스트
-        const refs = Array.isArray(stats.referrers) ? stats.referrers : [];
+        const refs = (stats && Array.isArray(stats.referrers)) ? stats.referrers : [];
         const refTotal = refs.reduce((s, r) => s + (Number(r.count) || 0), 0);
         const refBox = document.getElementById('visit-referrers-list');
         if (!refs.length) {
-          refBox.innerHTML = `<div class="py-6 text-center text-[11px] text-desk-muted">최근 30일 유입 데이터가 없습니다.</div>`;
+          refBox.innerHTML = `<div class="py-6 text-center text-[11px] text-desk-muted">${stats ? '최근 30일 외부 유입 기록이 없습니다.' : '외부 집계 연결 후 표시됩니다.'}</div>`;
         } else {
           refBox.innerHTML = refs.slice(0, 8).map(r => {
             const pct = refTotal > 0 ? (r.count / refTotal) * 100 : 0;
@@ -4520,11 +4569,11 @@
           }).join('');
         }
 
-        // 최근 방문 로그
-        const recents = Array.isArray(stats.recent) ? stats.recent : [];
+        // 최근 외부 방문 로그
+        const recents = (stats && Array.isArray(stats.recent)) ? stats.recent : [];
         const logBox = document.getElementById('visit-recent-logs');
         if (!recents.length) {
-          logBox.innerHTML = `<div class="py-6 text-center text-[11px] text-desk-muted">기록된 방문 로그가 없습니다.</div>`;
+          logBox.innerHTML = `<div class="py-6 text-center text-[11px] text-desk-muted">${stats ? '아직 외부 방문 기록이 없습니다.' : '외부 집계 연결 후 표시됩니다.'}</div>`;
         } else {
           logBox.innerHTML = recents.map(it => `
             <div class="px-2.5 py-1.5 rounded-lg bg-desk-panel border border-desk-border/70 flex items-center justify-between gap-2 text-[11px] tabular-nums">
@@ -4532,7 +4581,10 @@
                 <span class="font-mono text-[10px] text-desk-muted shrink-0">${escapeHtml(it.date)} ${escapeHtml(it.time || '')}</span>
                 <span class="font-mono text-[10px] text-sky-300 truncate">${escapeHtml(it.vid || '')}</span>
               </div>
-              <span class="px-1.5 py-0.5 rounded bg-desk-card text-[10px] font-bold text-slate-300 shrink-0">${escapeHtml(it.ref || '직접 접속')}</span>
+              <div class="flex items-center gap-1 shrink-0">
+                ${it.dev ? `<span class="px-1.5 py-0.5 rounded bg-[#0b0e14] text-[9px] font-bold text-desk-muted">${escapeHtml(it.dev)}</span>` : ''}
+                <span class="px-1.5 py-0.5 rounded bg-desk-card text-[10px] font-bold text-slate-300">${escapeHtml(it.ref || '직접 접속')}</span>
+              </div>
             </div>
           `).join('');
         }
@@ -5676,20 +5728,30 @@
         const gasPreview = document.getElementById('visit-gas-code-preview');
         if (gasPreview) gasPreview.textContent = VISIT_GAS_CODE;
 
-        document.getElementById('btn-visit-refresh').addEventListener('click', () => {
-          if (getVisitTrackerUrl()) {
-            fetchRemoteVisitStats(true);
-          } else {
-            renderAdminVisits(false);
-            showToast('로컬 방문자 통계를 새로고침했습니다.');
-          }
+        document.getElementById('visit-exclude-self').addEventListener('change', (e) => {
+          state.adminConfig.excludeSelfVisit = Boolean(e.target.checked);
+          persistAdminConfig();
+          showToast(state.adminConfig.excludeSelfVisit
+            ? '이 브라우저에서의 방문은 외부 집계에서 제외됩니다.'
+            : '이 브라우저 방문 제외 설정이 해제되었습니다.');
         });
 
-        document.getElementById('btn-visit-clear-local').addEventListener('click', () => {
-          if (!window.confirm('이 브라우저에 저장된 로컬 방문 기록을 모두 초기화할까요?')) return;
-          saveLocalVisitLogs([]);
-          renderAdminVisits(false);
-          showToast('로컬 방문 기록이 초기화되었습니다.');
+        document.getElementById('btn-visit-refresh').addEventListener('click', () => {
+          if (!getVisitTrackerUrl()) {
+            showToast('먼저 Google Apps Script 웹 앱 URL을 연결해 주세요.');
+            return;
+          }
+          fetchRemoteVisitStats(true);
+        });
+
+        document.getElementById('btn-visit-test-hit').addEventListener('click', async () => {
+          if (!getVisitTrackerUrl()) {
+            showToast('먼저 Google Apps Script 웹 앱 URL을 입력하고 저장해 주세요.');
+            return;
+          }
+          showToast('테스트 방문 기록을 전송하는 중...');
+          await sendExternalVisitHit(true);
+          setTimeout(() => fetchRemoteVisitStats(true), 900);
         });
 
         document.getElementById('btn-visit-save-url').addEventListener('click', () => {
@@ -5700,10 +5762,13 @@
             fetchRemoteVisitStats(true);
           } else {
             state.visitRemoteStats = null;
+            state.visitError = '';
             renderAdminVisits(false);
-            showToast('원격 집계 주소가 해제되어 로컬 모드로 전환되었습니다.');
+            showToast('외부 집계 주소가 해제되었습니다.');
           }
         });
+
+        document.getElementById('btn-visit-export-html').addEventListener('click', exportHtmlWithVisitTracker);
 
         document.getElementById('btn-visit-copy-gas').addEventListener('click', () => {
           const ta = document.createElement('textarea');
@@ -5777,3 +5842,4 @@
   </script>
 </body>
 </html>
+
