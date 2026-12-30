@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="StockDiary" />
   <meta name="theme-color" content="#0b0e14" />
-  <title>StockDiary — 나만의 주식 다이어리</title>
+  <title>[ StockDiary ] </title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f43f5e'/%3E%3Cstop offset='1' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M14 44l12-12 9 9 15-17M42 24h8v8' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -128,10 +128,6 @@
 
       <!-- 우측: 액션 버튼 -->
       <div class="order-2 xl:order-3 flex items-center gap-1.5 flex-wrap justify-end">
-        <button id="btn-open-toss-api" type="button" class="px-2.5 sm:px-3 py-1.5 text-xs font-bold text-sky-200 bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 rounded-xl cursor-pointer transition-colors inline-flex items-center gap-1.5" title="토스증권 Open API 실시간 시세 연동 설정">
-          <span id="toss-status-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
-          <span id="toss-status-label">토스 API</span>
-        </button>
         <button id="btn-open-history" type="button" class="px-2.5 sm:px-3 py-1.5 text-xs font-bold text-amber-200 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 rounded-xl cursor-pointer transition-colors">주식 히스토리</button>
         <button id="btn-toggle-chart" type="button" class="px-2.5 sm:px-3 py-1.5 text-xs font-bold text-white bg-blue-600 hover:bg-blue-500 rounded-xl cursor-pointer transition-colors inline-flex items-center gap-1.5">
           <span id="chart-btn-dot" class="w-1.5 h-1.5 rounded-full bg-sky-200"></span>
@@ -367,15 +363,11 @@
       <div class="flex items-center gap-3">
         <div class="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-500/30 text-sky-400 flex items-center justify-center font-black text-sm">📈</div>
         <div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <h3 class="text-sm font-extrabold text-white">토스 API 실시간 차트 &amp; 선 긋기 스튜디오</h3>
-            <span id="chart-banner-toss-badge" class="px-2 py-0.5 rounded-full bg-desk-card border border-desk-border text-[10px] font-bold text-desk-muted">토스 API 미연결</span>
-          </div>
-          <p class="text-[11px] text-desk-muted mt-0.5">토스증권 실시간 봉 차트(분봉·일봉·주봉) 위에 내 평단가선·매매 타점·지지/저항선을 그려보세요.</p>
+          <h3 class="text-sm font-extrabold text-white">실시간 차트 &amp; 선 긋기 스튜디오</h3>
+          <p class="text-[11px] text-desk-muted mt-0.5">실시간 봉 차트(분봉·일봉·주봉) 위에 내 평단가선·매매 타점·지지/저항선을 그려보세요.</p>
         </div>
       </div>
       <div class="flex items-center gap-2">
-        <button id="btn-banner-toss-cfg" type="button" class="px-3 py-1.5 text-xs font-bold text-sky-200 bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 rounded-xl cursor-pointer">토스 API 설정</button>
         <button type="button" class="px-3.5 py-1.5 text-xs font-extrabold text-white bg-blue-600 hover:bg-blue-500 rounded-xl cursor-pointer">차트 연동 켜기 ▾</button>
       </div>
     </div>
@@ -646,8 +638,12 @@
         </div>
         <div class="flex items-center gap-2">
           <div class="inline-flex rounded-lg bg-[#0b0e14] border border-desk-border p-0.5 text-[11px] font-bold">
-            <button data-admin-tab="users" type="button" class="admin-tab-btn px-3 py-1 rounded bg-purple-600 text-white cursor-pointer">유저 관리</button>
-            <button data-admin-tab="settings" type="button" class="admin-tab-btn px-3 py-1 rounded text-desk-muted cursor-pointer">보안 &amp; 전체 공지</button>
+            <button data-admin-tab="users" type="button" class="admin-tab-btn inline-flex items-center gap-1.5 px-3 py-1 rounded bg-purple-600 text-white cursor-pointer">유저 관리</button>
+            <button data-admin-tab="toss" type="button" class="admin-tab-btn inline-flex items-center gap-1.5 px-3 py-1 rounded text-desk-muted cursor-pointer">
+              <span id="toss-status-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+              <span id="toss-status-label">토스 API</span>
+            </button>
+            <button data-admin-tab="settings" type="button" class="admin-tab-btn inline-flex items-center gap-1.5 px-3 py-1 rounded text-desk-muted cursor-pointer">보안 &amp; 전체 공지</button>
           </div>
           <button id="btn-admin-lock" type="button" class="px-2.5 py-1 text-[11px] font-bold text-amber-200 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 rounded-lg cursor-pointer">잠금</button>
           <button id="btn-admin-close" type="button" class="text-desk-muted hover:text-white font-bold px-2 py-1 cursor-pointer">✕</button>
@@ -698,7 +694,87 @@
         </div>
       </div>
 
-      <!-- 탭 2: 보안 & 전체 공지 -->
+      <!-- 탭 2: 토스증권 Open API 실시간 연동 설정 -->
+      <div id="admin-tab-toss" class="hidden flex-1 min-h-0 flex flex-col overflow-hidden">
+        <div class="px-5 py-3 border-b border-desk-border bg-[#0c1018] flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-lg bg-sky-500 text-slate-950 text-[10px] font-black">TOSS API</span>
+            <span class="text-xs sm:text-sm font-extrabold text-white">토스증권 Open API 실시간 시세 연동</span>
+          </div>
+          <div class="inline-flex rounded-lg bg-[#0b0e14] border border-desk-border p-0.5 text-[11px] font-bold">
+            <button data-toss-tab="config" type="button" class="toss-tab-btn px-3 py-1 rounded bg-sky-600 text-white cursor-pointer">연동 설정</button>
+            <button data-toss-tab="relay" type="button" class="toss-tab-btn px-3 py-1 rounded text-desk-muted cursor-pointer">중계 서버 코드</button>
+          </div>
+        </div>
+
+        <!-- 하위 탭 1: 연동 설정 -->
+        <div id="toss-tab-config" class="flex-1 overflow-y-auto p-5 space-y-4 text-xs">
+          <div class="p-3.5 rounded-xl bg-sky-500/10 border border-sky-500/30 text-sky-100 leading-relaxed space-y-1">
+            <div class="font-extrabold text-sky-300">왜 중계 서버(Relay)를 거치나요?</div>
+            <p class="text-[11px] text-sky-100/90">
+              토스증권 공식 Open API(<span class="font-mono">openapi.tossinvest.com</span>)는 <strong>허용 IP 등록</strong>과 <strong>Client Secret 보안</strong>이 필수이며 브라우저 직접 호출(CORS)이 차단됩니다.
+              내 PC나 고정 IP 서버에서 아래 <strong>1개 파일(`toss_relay.py`)</strong>만 켜두면 국내·미국 주식 실시간 시세·일봉·환율이 자동 연동됩니다.
+            </p>
+          </div>
+
+          <!-- 활성화 스위치 -->
+          <label class="flex items-center justify-between p-3.5 rounded-xl bg-[#0b0e14] border border-desk-border cursor-pointer">
+            <div>
+              <div class="font-extrabold text-white">토스증권 실시간 시세 연동 사용</div>
+              <div class="text-[11px] text-desk-muted mt-0.5">켜면 보유 종목 시세·차트·현재가 입력이 토스 API 우선으로 동작합니다.</div>
+            </div>
+            <input id="toss-enabled-toggle" type="checkbox" class="w-5 h-5 accent-sky-500 cursor-pointer" />
+          </label>
+
+          <!-- 중계 서버 URL & 자동 갱신 주기 -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-2 space-y-1.5">
+              <label for="toss-relay-url" class="block font-bold text-slate-300">중계 서버 주소 (Relay URL)</label>
+              <input id="toss-relay-url" type="url" placeholder="http://localhost:8787" class="w-full px-3 py-2.5 bg-[#0b0e14] border border-desk-border rounded-xl text-white font-mono focus:outline-none focus:border-sky-500" />
+            </div>
+            <div class="space-y-1.5">
+              <label for="toss-poll-sec" class="block font-bold text-slate-300">실시간 자동 갱신</label>
+              <select id="toss-poll-sec" class="w-full px-3 py-2.5 bg-[#0b0e14] border border-desk-border rounded-xl text-white font-bold focus:outline-none focus:border-sky-500">
+                <option value="0">수동 갱신만</option>
+                <option value="5">5초마다</option>
+                <option value="10">10초마다 (권장)</option>
+                <option value="30">30초마다</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 연결 테스트 결과 박스 -->
+          <div id="toss-test-result" class="p-3.5 rounded-xl bg-[#0b0e14] border border-desk-border text-[11px] text-desk-muted leading-relaxed">
+            연결 상태: <strong class="text-slate-300">대기 중</strong> — 중계 서버 실행 후 <strong>연결 테스트</strong>를 눌러 확인하세요.
+          </div>
+
+          <!-- 버튼 영역 -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <button id="btn-toss-test" type="button" class="px-3.5 py-2 font-bold text-sky-200 bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 rounded-xl cursor-pointer">연결 테스트 (삼성전자 시세 조회)</button>
+            <button id="btn-toss-save" type="button" class="px-4 py-2 font-extrabold text-white bg-sky-600 hover:bg-sky-500 rounded-xl cursor-pointer shadow-lg shadow-sky-600/20">설정 저장 및 적용</button>
+          </div>
+        </div>
+
+        <!-- 하위 탭 2: 중계 서버 코드 (Python 3 내장 모듈 전용 — 추가 설치 없음) -->
+        <div id="toss-tab-relay" class="hidden flex-1 overflow-y-auto p-5 space-y-3.5 text-xs">
+          <div class="p-3.5 rounded-xl bg-[#0b0e14] border border-desk-border space-y-1.5 text-[11px] text-slate-300 leading-relaxed">
+            <div class="font-extrabold text-white text-xs">3단계 빠른 연결 가이드 (추가 패키지 설치 없음)</div>
+            <ol class="list-decimal pl-4 space-y-1">
+              <li><a href="https://developers.tossinvest.com" target="_blank" rel="noopener" class="text-sky-400 underline font-bold">토스증권 Open API 콘솔</a>에서 앱 생성 후 <code class="text-sky-300">Client ID</code>, <code class="text-sky-300">Client Secret</code> 발급 및 <strong>허용 IP(내 PC 공인 IP)</strong> 등록</li>
+              <li>아래 코드를 복사해 <code class="text-amber-300">toss_relay.py</code>로 저장하고 상단의 <code class="text-sky-300">CLIENT_ID</code>, <code class="text-sky-300">CLIENT_SECRET</code> 입력</li>
+              <li>터미널에서 <code class="px-1.5 py-0.5 rounded bg-desk-panel text-emerald-300 font-mono">python toss_relay.py</code> 실행 후 <strong>연동 설정</strong> 탭에서 <strong>연결 테스트</strong> 클릭</li>
+            </ol>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-white">toss_relay.py (Python 3 표준 라이브러리 전용)</span>
+            <button id="btn-copy-toss-relay" type="button" class="px-3 py-1.5 text-[11px] font-extrabold text-white bg-sky-600 hover:bg-sky-500 rounded-lg cursor-pointer">코드 전체 복사</button>
+          </div>
+          <pre id="toss-relay-code-preview" class="p-3.5 rounded-xl bg-[#070a10] border border-desk-border text-[11px] font-mono text-slate-200 overflow-x-auto max-h-72 leading-relaxed select-all"></pre>
+        </div>
+      </div>
+
+      <!-- 탭 3: 보안 & 전체 공지 -->
       <div id="admin-tab-settings" class="hidden flex-1 overflow-y-auto p-5 space-y-4 text-xs">
         <div class="p-4 rounded-2xl bg-[#0b0e14] border border-desk-border space-y-2.5">
           <div class="font-extrabold text-white text-sm">전체 유저 상단 공지 배너</div>
@@ -718,92 +794,6 @@
             <button id="btn-admin-save-pin" type="button" class="px-4 py-2 font-extrabold text-white bg-purple-600 hover:bg-purple-500 rounded-xl cursor-pointer">PIN 변경</button>
           </div>
         </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===================== 모달 10: 토스증권 Open API 실시간 연동 설정 ===================== -->
-  <div id="toss-api-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-xs p-3 sm:p-4">
-    <div class="bg-desk-panel border border-desk-border rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
-      <!-- 상단 헤더 -->
-      <div class="px-5 py-3.5 border-b border-desk-border bg-[#0e131d] flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <span class="px-2 py-0.5 rounded-lg bg-sky-500 text-slate-950 text-[10px] font-black">TOSS API</span>
-          <h3 class="text-sm sm:text-base font-extrabold text-white">토스증권 Open API 실시간 시세 연동</h3>
-        </div>
-        <div class="flex items-center gap-2">
-          <div class="inline-flex rounded-lg bg-[#0b0e14] border border-desk-border p-0.5 text-[11px] font-bold">
-            <button data-toss-tab="config" type="button" class="toss-tab-btn px-3 py-1 rounded bg-sky-600 text-white cursor-pointer">연동 설정</button>
-            <button data-toss-tab="relay" type="button" class="toss-tab-btn px-3 py-1 rounded text-desk-muted cursor-pointer">중계 서버 코드</button>
-          </div>
-          <button id="btn-toss-close" type="button" class="text-desk-muted hover:text-white font-bold px-2 py-1 cursor-pointer">✕</button>
-        </div>
-      </div>
-
-      <!-- 탭 1: 연동 설정 -->
-      <div id="toss-tab-config" class="flex-1 overflow-y-auto p-5 space-y-4 text-xs">
-        <div class="p-3.5 rounded-xl bg-sky-500/10 border border-sky-500/30 text-sky-100 leading-relaxed space-y-1">
-          <div class="font-extrabold text-sky-300">왜 중계 서버(Relay)를 거치나요?</div>
-          <p class="text-[11px] text-sky-100/90">
-            토스증권 공식 Open API(<span class="font-mono">openapi.tossinvest.com</span>)는 <strong>허용 IP 등록</strong>과 <strong>Client Secret 보안</strong>이 필수이며 브라우저 직접 호출(CORS)이 차단됩니다.
-            내 PC나 고정 IP 서버에서 아래 <strong>1개 파일(`toss_relay.py`)</strong>만 켜두면 국내·미국 주식 실시간 시세·일봉·환율이 자동 연동됩니다.
-          </p>
-        </div>
-
-        <!-- 활성화 스위치 -->
-        <label class="flex items-center justify-between p-3.5 rounded-xl bg-[#0b0e14] border border-desk-border cursor-pointer">
-          <div>
-            <div class="font-extrabold text-white">토스증권 실시간 시세 연동 사용</div>
-            <div class="text-[11px] text-desk-muted mt-0.5">켜면 보유 종목 시세·차트·현재가 입력이 토스 API 우선으로 동작합니다.</div>
-          </div>
-          <input id="toss-enabled-toggle" type="checkbox" class="w-5 h-5 accent-sky-500 cursor-pointer" />
-        </label>
-
-        <!-- 중계 서버 URL & 자동 갱신 주기 -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div class="sm:col-span-2 space-y-1.5">
-            <label for="toss-relay-url" class="block font-bold text-slate-300">중계 서버 주소 (Relay URL)</label>
-            <input id="toss-relay-url" type="url" placeholder="http://localhost:8787" class="w-full px-3 py-2.5 bg-[#0b0e14] border border-desk-border rounded-xl text-white font-mono focus:outline-none focus:border-sky-500" />
-          </div>
-          <div class="space-y-1.5">
-            <label for="toss-poll-sec" class="block font-bold text-slate-300">실시간 자동 갱신</label>
-            <select id="toss-poll-sec" class="w-full px-3 py-2.5 bg-[#0b0e14] border border-desk-border rounded-xl text-white font-bold focus:outline-none focus:border-sky-500">
-              <option value="0">수동 갱신만</option>
-              <option value="5">5초마다</option>
-              <option value="10">10초마다 (권장)</option>
-              <option value="30">30초마다</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- 연결 테스트 결과 박스 -->
-        <div id="toss-test-result" class="p-3.5 rounded-xl bg-[#0b0e14] border border-desk-border text-[11px] text-desk-muted leading-relaxed">
-          연결 상태: <strong class="text-slate-300">대기 중</strong> — 중계 서버 실행 후 <strong>연결 테스트</strong>를 눌러 확인하세요.
-        </div>
-
-        <!-- 버튼 영역 -->
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-          <button id="btn-toss-test" type="button" class="px-3.5 py-2 font-bold text-sky-200 bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 rounded-xl cursor-pointer">연결 테스트 (삼성전자 시세 조회)</button>
-          <button id="btn-toss-save" type="button" class="px-4 py-2 font-extrabold text-white bg-sky-600 hover:bg-sky-500 rounded-xl cursor-pointer shadow-lg shadow-sky-600/20">설정 저장 및 적용</button>
-        </div>
-      </div>
-
-      <!-- 탭 2: 중계 서버 코드 (Python 3 내장 모듈 전용 — 추가 설치 없음) -->
-      <div id="toss-tab-relay" class="hidden flex-1 overflow-y-auto p-5 space-y-3.5 text-xs">
-        <div class="p-3.5 rounded-xl bg-[#0b0e14] border border-desk-border space-y-1.5 text-[11px] text-slate-300 leading-relaxed">
-          <div class="font-extrabold text-white text-xs">3단계 빠른 연결 가이드 (추가 패키지 설치 없음)</div>
-          <ol class="list-decimal pl-4 space-y-1">
-            <li><a href="https://developers.tossinvest.com" target="_blank" rel="noopener" class="text-sky-400 underline font-bold">토스증권 Open API 콘솔</a>에서 앱 생성 후 <code class="text-sky-300">Client ID</code>, <code class="text-sky-300">Client Secret</code> 발급 및 <strong>허용 IP(내 PC 공인 IP)</strong> 등록</li>
-            <li>아래 코드를 복사해 <code class="text-amber-300">toss_relay.py</code>로 저장하고 상단의 <code class="text-sky-300">CLIENT_ID</code>, <code class="text-sky-300">CLIENT_SECRET</code> 입력</li>
-            <li>터미널에서 <code class="px-1.5 py-0.5 rounded bg-desk-panel text-emerald-300 font-mono">python toss_relay.py</code> 실행 후 <strong>연동 설정</strong> 탭에서 <strong>연결 테스트</strong> 클릭</li>
-          </ol>
-        </div>
-
-        <div class="flex items-center justify-between">
-          <span class="font-extrabold text-white">toss_relay.py (Python 3 표준 라이브러리 전용)</span>
-          <button id="btn-copy-toss-relay" type="button" class="px-3 py-1.5 text-[11px] font-extrabold text-white bg-sky-600 hover:bg-sky-500 rounded-lg cursor-pointer">코드 전체 복사</button>
-        </div>
-        <pre id="toss-relay-code-preview" class="p-3.5 rounded-xl bg-[#070a10] border border-desk-border text-[11px] font-mono text-slate-200 overflow-x-auto max-h-72 leading-relaxed select-all"></pre>
       </div>
     </div>
   </div>
@@ -1350,73 +1340,21 @@
         return { price: last ? last.close : base, source: '참고', live: false };
       }
 
-      async function fetchYahooLivePrice(code, market) {
-        const key = String(code || '').toUpperCase();
-        let symbol = key;
-        if (/^\d{6}$/.test(key)) {
-          symbol = String(market || '').toUpperCase() === 'KOSDAQ' ? `${key}.KQ` : `${key}.KS`;
-        }
-        const target = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=3mo&interval=1d`;
-        const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(target)}`;
-        const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 5500);
-        try {
-          const res = await fetch(proxyUrl, { signal: ctrl.signal });
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          const data = await res.json();
-          const result = data && data.chart && data.chart.result && data.chart.result[0];
-          if (!result) throw new Error('No chart result');
-          const timestamps = result.timestamp || [];
-          const q = (result.indicators && result.indicators.quote && result.indicators.quote[0]) || {};
-          const candles = [];
-          for (let i = 0; i < timestamps.length; i++) {
-            const c = q.close && q.close[i];
-            if (c == null) continue;
-            const d = new Date(timestamps[i] * 1000);
-            const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-            candles.push({
-              date: iso,
-              open: q.open[i] || c,
-              high: q.high[i] || c,
-              low: q.low[i] || c,
-              close: c,
-            });
-          }
-          const latest = (result.meta && result.meta.regularMarketPrice) || (candles.length ? candles[candles.length - 1].close : 0);
-          if (latest > 0) {
-            priceCache[key] = { price: latest, candles, source: '실시간' };
-            return priceCache[key];
-          }
-          return null;
-        } catch (_e) {
-          return null;
-        } finally {
-          clearTimeout(timer);
-        }
-      }
-
       async function fetchLiveFXRate() {
         const tossCfg = state.settings.tossApi || {};
-        if (tossCfg.enabled && tossCfg.relayUrl) {
-          const tossFx = await fetchTossFXRate();
-          if (tossFx && tossFx > 500 && tossFx < 5000) {
-            state.settings.fxRate = Math.round(tossFx);
-            document.getElementById('fx-rate-input').value = state.settings.fxRate;
-            saveCurrentDiary();
-            renderAll();
-            showToast(`토스 API 실시간 환율 적용: ₩${state.settings.fxRate.toLocaleString()}`);
-            return;
-          }
+        if (!tossCfg.enabled || !tossCfg.relayUrl) {
+          showToast('토스 API 연동이 꺼져 있습니다. 설정에서 연결하거나 환율을 직접 입력해 주세요.');
+          return;
         }
-        const res = await fetchYahooLivePrice('KRW=X', 'FX');
-        if (res && res.price > 500 && res.price < 5000) {
-          state.settings.fxRate = Math.round(res.price);
+        const tossFx = await fetchTossFXRate();
+        if (tossFx && tossFx > 500 && tossFx < 5000) {
+          state.settings.fxRate = Math.round(tossFx);
           document.getElementById('fx-rate-input').value = state.settings.fxRate;
           saveCurrentDiary();
           renderAll();
-          showToast(`실시간 환율 적용: ₩${state.settings.fxRate.toLocaleString()}`);
+          showToast(`토스 API 실시간 환율 적용: ₩${state.settings.fxRate.toLocaleString()}`);
         } else {
-          showToast('실시간 환율 조회 실패 — 수동 입력값을 유지합니다.');
+          showToast('토스 API 환율 조회 실패 — 수동 입력값을 유지합니다.');
         }
       }
 
@@ -1432,7 +1370,6 @@
         const dot = document.getElementById('toss-status-dot');
         const label = document.getElementById('toss-status-label');
         const chartBtnDot = document.getElementById('chart-btn-dot');
-        const bannerBadge = document.getElementById('chart-banner-toss-badge');
         const guideBar = document.getElementById('chart-toss-guide-bar');
         const guideMsg = document.getElementById('chart-toss-guide-msg');
         const cfg = state.settings.tossApi || {};
@@ -1441,10 +1378,6 @@
           if (dot) dot.className = 'w-2 h-2 rounded-full bg-slate-500';
           if (label) label.textContent = '토스 API';
           if (chartBtnDot) chartBtnDot.className = 'w-1.5 h-1.5 rounded-full bg-sky-200';
-          if (bannerBadge) {
-            bannerBadge.className = 'px-2 py-0.5 rounded-full bg-desk-card border border-desk-border text-[10px] font-bold text-desk-muted';
-            bannerBadge.textContent = '토스 API 미연결';
-          }
           if (guideBar) guideBar.classList.remove('hidden');
           if (guideMsg) {
             guideMsg.innerHTML = '토스 API가 꺼져 있어 <strong>참고 차트</strong>로 표시 중입니다. <strong>토스 API 연결하기</strong>를 눌러 실시간 분봉·일봉과 시세를 연동하세요.';
@@ -1453,19 +1386,11 @@
           if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
           if (label) label.textContent = '토스 LIVE';
           if (chartBtnDot) chartBtnDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse';
-          if (bannerBadge) {
-            bannerBadge.className = 'px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-[10px] font-extrabold text-emerald-300';
-            bannerBadge.textContent = `● 토스 LIVE 연동 중${state.tossLastSync ? ' · ' + state.tossLastSync : ''}`;
-          }
           if (guideBar) guideBar.classList.add('hidden');
         } else {
           if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400';
           if (label) label.textContent = '토스 대기';
           if (chartBtnDot) chartBtnDot.className = 'w-1.5 h-1.5 rounded-full bg-amber-300';
-          if (bannerBadge) {
-            bannerBadge.className = 'px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-[10px] font-bold text-amber-300';
-            bannerBadge.textContent = '토스 중계 서버 연결 대기';
-          }
           if (guideBar) guideBar.classList.remove('hidden');
           if (guideMsg) {
             guideMsg.innerHTML = `토스 중계 서버(<code class="font-mono text-sky-300">${escapeHtml(cfg.relayUrl || 'http://localhost:8787')}</code>) 응답을 기다리는 중입니다. PC에서 <strong>python toss_relay.py</strong> 실행 후 재시도하세요.`;
@@ -1576,12 +1501,8 @@
           }
           return Boolean(pOk > 0 || cOk);
         }
-        // 토스 API 미연결 시 보조 시세 시도
         if (showFeedback) {
-          const s = findStockInfo(code);
-          const yRes = await fetchYahooLivePrice(code, s && s.market);
-          if (state.chartVisible) renderChartStudio(computeLedger(state.trades));
-          showToast(yRes ? '실시간 보조 시세로 차트를 갱신했습니다. (토스 API 설정 가능)' : '토스 API가 꺼져 있어 참고 차트를 표시 중입니다.');
+          showToast('토스 API가 꺼져 있어 참고 차트를 표시 중입니다.');
         }
         return false;
       }
@@ -1692,30 +1613,18 @@
           return;
         }
         const tossCfg = state.settings.tossApi || {};
-        if (tossCfg.enabled && tossCfg.relayUrl) {
-          if (!silent) showToast('토스증권 API에서 실시간 시세를 가져오는 중...');
-          const okToss = await fetchTossPricesBatch(codes);
-          if (state.chartVisible && state.chartCode) {
-            await fetchTossCandles(state.chartCode, state.chartInterval);
-          }
-          if (okToss > 0) {
-            renderAll();
-            if (!silent) showToast(`토스 API 실시간 시세 반영 완료 (${okToss}종목)`);
-            return;
-          }
-          if (!silent) showToast('토스 중계 서버 응답 없음 — 대체 시세로 조회합니다.');
-        } else if (!silent) {
-          showToast('보유 종목 시세를 갱신하는 중...');
+        if (!tossCfg.enabled || !tossCfg.relayUrl) {
+          if (!silent) showToast('토스 API 연동이 꺼져 있습니다. 설정에서 연결해 주세요.');
+          return;
         }
-
-        let ok = 0;
-        await Promise.all(list.map(async h => {
-          const res = await fetchYahooLivePrice(h.code, h.market);
-          if (res) ok++;
-        }));
+        if (!silent) showToast('토스증권 API에서 실시간 시세를 가져오는 중...');
+        const okToss = await fetchTossPricesBatch(codes);
+        if (state.chartVisible && state.chartCode) {
+          await fetchTossCandles(state.chartCode, state.chartInterval);
+        }
         renderAll();
         if (!silent) {
-          showToast(ok > 0 ? `${ok}개 종목 실시간 시세가 반영되었습니다.` : '시세 서버 응답 지연 — 현재 기준가를 유지합니다.');
+          showToast(okToss > 0 ? `토스 API 실시간 시세 반영 완료 (${okToss}종목)` : '토스 중계 서버 응답 없음 — 현재 기준가를 유지합니다.');
         }
       }
 
@@ -2863,7 +2772,30 @@
       // =========================================================================
       // 11. 어드민 대시보드 (고유번호 기반 유저 관리)
       // =========================================================================
-      function openAdminModal() {
+      function syncTossApiForm() {
+        const cfg = state.settings.tossApi || { enabled: false, relayUrl: 'http://localhost:8787', pollSec: 10 };
+        const toggleEl = document.getElementById('toss-enabled-toggle');
+        const urlEl = document.getElementById('toss-relay-url');
+        const pollEl = document.getElementById('toss-poll-sec');
+        if (toggleEl) toggleEl.checked = Boolean(cfg.enabled);
+        if (urlEl) urlEl.value = cfg.relayUrl || 'http://localhost:8787';
+        if (pollEl) pollEl.value = String(cfg.pollSec != null ? cfg.pollSec : 10);
+      }
+
+      function switchAdminTab(tab) {
+        state.adminTab = tab || 'users';
+        document.querySelectorAll('.admin-tab-btn').forEach(x => {
+          const act = x.dataset.adminTab === state.adminTab;
+          x.className = `admin-tab-btn inline-flex items-center gap-1.5 px-3 py-1 rounded cursor-pointer ${act ? 'bg-purple-600 text-white' : 'text-desk-muted'}`;
+        });
+        document.getElementById('admin-tab-users').classList.toggle('hidden', state.adminTab !== 'users');
+        document.getElementById('admin-tab-toss').classList.toggle('hidden', state.adminTab !== 'toss');
+        document.getElementById('admin-tab-settings').classList.toggle('hidden', state.adminTab !== 'settings');
+        if (state.adminTab === 'toss') syncTossApiForm();
+      }
+
+      function openAdminModal(initialTab) {
+        if (initialTab) state.adminTab = initialTab;
         if (!state.isAdminUnlocked) {
           document.getElementById('admin-pin-input').value = '';
           document.getElementById('admin-pin-error').classList.add('hidden');
@@ -2877,6 +2809,7 @@
         am.classList.remove('hidden');
         am.classList.add('flex');
         document.getElementById('admin-notice-input').value = state.adminConfig.noticeBanner || '';
+        switchAdminTab(state.adminTab);
         renderAdminDashboard();
       }
 
@@ -3260,25 +3193,13 @@
         document.getElementById('btn-fetch-fx').addEventListener('click', fetchLiveFXRate);
         document.getElementById('btn-refresh-all-prices').addEventListener('click', () => refreshPricesSmart(false));
 
-        // 토스증권 Open API 연동 설정 모달
-        const tossModal = document.getElementById('toss-api-modal');
+        // 토스증권 Open API 연동 설정 (관리자 탭 내장)
         const relayCodePreview = document.getElementById('toss-relay-code-preview');
         if (relayCodePreview) relayCodePreview.textContent = TOSS_RELAY_PY_CODE;
 
         function openTossApiModal() {
-          const cfg = state.settings.tossApi || { enabled: false, relayUrl: 'http://localhost:8787', pollSec: 10 };
-          document.getElementById('toss-enabled-toggle').checked = Boolean(cfg.enabled);
-          document.getElementById('toss-relay-url').value = cfg.relayUrl || 'http://localhost:8787';
-          document.getElementById('toss-poll-sec').value = String(cfg.pollSec != null ? cfg.pollSec : 10);
-          tossModal.classList.remove('hidden');
-          tossModal.classList.add('flex');
+          openAdminModal('toss');
         }
-        const closeTossApiModal = () => {
-          tossModal.classList.add('hidden');
-          tossModal.classList.remove('flex');
-        };
-        document.getElementById('btn-open-toss-api').addEventListener('click', openTossApiModal);
-        document.getElementById('btn-toss-close').addEventListener('click', closeTossApiModal);
 
         document.querySelectorAll('.toss-tab-btn').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -3359,7 +3280,6 @@
           if (!enabled) state.tossConnected = false;
           saveCurrentDiary();
           syncTossPollingTimer();
-          closeTossApiModal();
           if (enabled && state.chartVisible) {
             syncActiveChartWithToss(true);
           } else {
@@ -3529,10 +3449,6 @@
         // 차트 토글 & 토스 API 차트 연동 제어
         document.getElementById('btn-toggle-chart').addEventListener('click', () => toggleChartStudio());
         document.getElementById('chart-collapsed-banner').addEventListener('click', () => toggleChartStudio(true));
-        document.getElementById('btn-banner-toss-cfg').addEventListener('click', (e) => {
-          e.stopPropagation();
-          openTossApiModal();
-        });
         document.getElementById('btn-hide-chart').addEventListener('click', () => toggleChartStudio(false));
         document.getElementById('btn-chart-manual-price').addEventListener('click', () => openPriceModal(state.chartCode));
         document.getElementById('btn-chart-toss-cfg').addEventListener('click', openTossApiModal);
@@ -3765,13 +3681,7 @@
         });
         document.querySelectorAll('.admin-tab-btn').forEach(btn => {
           btn.addEventListener('click', () => {
-            state.adminTab = btn.dataset.adminTab;
-            document.querySelectorAll('.admin-tab-btn').forEach(x => {
-              const act = x.dataset.adminTab === state.adminTab;
-              x.className = `admin-tab-btn px-3 py-1 rounded cursor-pointer ${act ? 'bg-purple-600 text-white' : 'text-desk-muted'}`;
-            });
-            document.getElementById('admin-tab-users').classList.toggle('hidden', state.adminTab !== 'users');
-            document.getElementById('admin-tab-settings').classList.toggle('hidden', state.adminTab !== 'settings');
+            switchAdminTab(btn.dataset.adminTab);
           });
         });
         document.getElementById('adm-search').addEventListener('input', (e) => { state.adminSearch = e.target.value; renderAdminDashboard(); });
