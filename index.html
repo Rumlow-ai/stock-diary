@@ -309,11 +309,6 @@
           <button id="btn-toggle-pf-select" type="button" class="px-2.5 py-1 text-[11px] font-bold text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 rounded-lg cursor-pointer transition-colors">🗑 선택 삭제</button>
         </div>
         <div class="flex flex-wrap items-center gap-3 text-xs">
-          <div class="flex items-center gap-1.5 bg-[#0b0e14] border border-desk-border rounded-xl px-2.5 py-1">
-            <span class="text-[11px] font-bold text-desk-muted">USD/KRW</span>
-            <input id="fx-rate-input" type="number" step="1" min="500" max="5000" value="1380" class="w-16 bg-transparent text-white font-extrabold tabular-nums text-right focus:outline-none" />
-            <button id="btn-fetch-fx" type="button" class="px-1.5 py-0.5 text-[10px] font-bold text-blue-300 bg-blue-500/15 hover:bg-blue-500/25 rounded cursor-pointer">실시간</button>
-          </div>
           <div class="flex items-center gap-2.5 tabular-nums text-[11px] sm:text-xs">
             <span class="text-desk-muted">원금 <strong id="pf-sum-cost" class="text-white">₩0</strong></span>
             <span class="text-desk-muted">평가 <strong id="pf-sum-eval" class="text-white">₩0</strong></span>
@@ -395,6 +390,7 @@
             <span id="chart-live-change" class="font-bold text-slate-400">0.00%</span>
           </div>
           <span id="chart-source-badge" class="px-2 py-0.5 rounded-full bg-desk-card border border-desk-border text-[10px] font-bold text-desk-muted">참고 차트</span>
+          <button id="btn-chart-price-notice" type="button" class="px-2 py-0.5 rounded-full bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/45 text-[10px] font-extrabold text-rose-400 hover:text-rose-300 cursor-pointer transition-colors" title="증권사 앱과 시세·차트가 다른 이유 확인">ⓘ 참고사항</button>
         </div>
         <div class="flex flex-wrap items-center gap-1.5">
           <button id="btn-chart-refresh" type="button" class="px-2.5 py-1 text-[11px] font-bold text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 rounded-lg cursor-pointer" title="현재 종목 차트·시세 즉시 갱신">↻ 차트 갱신</button>
@@ -581,6 +577,48 @@
     </div>
   </div>
 
+  <!-- ===================== 모달 5-B: 시세·차트 참고사항 안내 ===================== -->
+  <div id="price-notice-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-xs p-4">
+    <div class="bg-desk-panel border border-desk-border rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-desk-border bg-[#0e131d] flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded-md bg-rose-500/20 border border-rose-500/40 text-rose-300 text-[10px] font-extrabold">참고사항</span>
+          <h3 class="text-sm font-extrabold text-white">시세 및 차트 차이 안내</h3>
+        </div>
+        <button id="btn-pn-close" type="button" class="text-desk-muted hover:text-white font-bold px-1.5 cursor-pointer">✕</button>
+      </div>
+      <div class="p-5 space-y-3 text-xs leading-relaxed">
+        <div id="pn-current-meta" class="hidden px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-[11px] font-bold text-emerald-200 tabular-nums"></div>
+
+        <div class="p-3.5 rounded-xl bg-[#0b0e14] border border-rose-500/30 space-y-1">
+          <div class="font-extrabold text-rose-300">1. 하루 늦게 갱신됩니다 (다음 영업일 13시 이후 반영)</div>
+          <p class="text-slate-300 text-[11px]">
+            국내 시세·차트는 <strong>금융위원회 공공데이터포털</strong>(공공누리 제1유형) 공식 데이터를 사용합니다. 실시간 시세가 아닌 <strong>일 1회 갱신</strong> 방식이며, 거래일 종가는 <strong>다음 영업일 오후 1시 이후</strong> 업데이트됩니다. 주말·공휴일·연말 휴장일이 겹치면 직전 반영 영업일의 종가가 표시됩니다.
+          </p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-[#0b0e14] border border-desk-border space-y-1">
+          <div class="font-extrabold text-sky-300">2. 토스증권 등 증권사 차트와 가격이 조금 다른 이유 (KRX vs NXT)</div>
+          <p class="text-slate-300 text-[11px]">
+            StockDiary는 <strong>한국거래소(KRX) 정규장(09:00~15:30)</strong> 기준의 시가·고가·저가·종가만 반영합니다. 증권사 앱의 기본 통합 차트는 대체거래소 <strong>넥스트레이드(NXT) 프리·애프터마켓(08:00~20:00)</strong> 거래가 합산되어 시가·저가·종가에 미세한 차이가 날 수 있습니다. <span class="text-desk-muted">(증권사 차트 설정을 KRX 단독으로 바꾸면 동일하게 일치합니다.)</span>
+          </p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-[#0b0e14] border border-desk-border space-y-1">
+          <div class="font-extrabold text-amber-300">3. 비수정주가 &amp; 당일 시세 임시 반영 방법</div>
+          <p class="text-slate-300 text-[11px]">
+            제공 데이터는 액면분할·병합 등이 소급 수정되지 않은 해당 거래일 실제 가격(비수정주가)입니다. 장중 가격이나 당일 종가로 수익률을 바로 맞춰 보고 싶을 때는 우측 상단 <strong>현재가 보정</strong> 버튼으로 임시 입력할 수 있습니다.
+          </p>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button id="btn-pn-open-manual" type="button" class="px-3 py-2 font-bold text-amber-200 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 rounded-xl cursor-pointer">현재가 보정 열기</button>
+          <button id="btn-pn-ok" type="button" class="px-4 py-2 font-extrabold text-white bg-rose-600 hover:bg-rose-500 rounded-xl cursor-pointer">확인</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ===================== 모달 6: 고유번호 연동 (PC <-> 휴대폰 클라우드 동기화) ===================== -->
   <div id="backup-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-xs p-4">
     <div class="bg-desk-panel border border-desk-border rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
@@ -630,7 +668,8 @@
           <h3 class="text-sm sm:text-base font-extrabold text-white">배당락 일정 &amp; 예상 총 배당금 리포트</h3>
           <p class="text-[11px] text-desk-muted">보유 중인 배당 종목의 주당 배당금, 배당락일(매수 마감일), 현재 수량 기준 총 배당금을 계산합니다.</p>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="btn-div-refresh-api" type="button" class="px-2.5 py-1 text-[11px] font-bold text-sky-300 bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 rounded-lg cursor-pointer transition-colors" title="보유 중인 국내 주식의 금융위원회 배당 공시 최신화">↻ 공시 배당 갱신</button>
           <div class="inline-flex rounded-lg bg-[#0b0e14] border border-desk-border p-0.5 text-[11px] font-bold">
             <button data-div-tax="before" type="button" class="div-tax-btn px-2.5 py-1 rounded-md bg-emerald-600 text-white cursor-pointer">세전</button>
             <button data-div-tax="after" type="button" class="div-tax-btn px-2.5 py-1 rounded-md text-desk-muted cursor-pointer">세후 (-15.4%)</button>
@@ -650,7 +689,11 @@
         <button id="btn-div-edit-close" type="button" class="text-desk-muted hover:text-white font-bold cursor-pointer">✕</button>
       </div>
       <form id="dividend-edit-form" class="p-5 space-y-3 text-xs">
-        <p class="text-desk-muted text-[11px] leading-relaxed">공시된 주당 배당금과 다음 배당락일을 직접 입력하거나 수정할 수 있습니다.</p>
+        <p class="text-desk-muted text-[11px] leading-relaxed">공시된 주당 배당금과 다음 배당락일을 직접 입력하거나 금융위 배당 공시에서 바로 불러올 수 있습니다.</p>
+        <div id="div-edit-api-box" class="hidden p-2.5 rounded-xl bg-sky-500/10 border border-sky-500/30 flex items-center justify-between gap-2">
+          <span id="div-edit-api-hint" class="text-[11px] text-sky-200 truncate">금융위원회 배당 공시 조회 가능</span>
+          <button id="btn-div-edit-fetch" type="button" class="px-2.5 py-1 text-[10px] font-extrabold text-white bg-sky-600 hover:bg-sky-500 rounded-lg cursor-pointer shrink-0">↻ 공시 불러오기</button>
+        </div>
         <div class="space-y-1">
           <label for="div-edit-freq" class="block font-bold text-slate-300">배당 주기</label>
           <select id="div-edit-freq" class="w-full px-3 py-2.5 bg-[#0b0e14] border border-desk-border rounded-xl text-white font-bold focus:outline-none focus:border-emerald-500">
@@ -966,6 +1009,7 @@
         MY_UID: 'stockdiary_my_uid_v2',
         USERS_DB: 'stockdiary_users_db_v2',
         ADMIN_CFG: 'stockdiary_admin_cfg_v2',
+        DIV_API_CACHE: 'stockdiary_div_api_cache_v1',
       };
 
       // 외부 방문자 전체 통합 집계를 쓰려면 Google Apps Script 웹 앱 URL을 아래에 입력 후 배포하세요.
@@ -1127,12 +1171,15 @@
         marketKeyStatus: { stock: false, etf: false, dividend: false, etfSeparate: false, dividendSeparate: false, any: false },
       };
 
-      // 시세 · 캔들 · 종목 검색 세션 캐시
+      // 시세 · 캔들 · 종목 검색 · 배당 공시 세션 캐시
       const priceCache = {};
       const chartCandlesCache = {}; // `${code}_${interval}` -> { candles, source, updatedAt }
       const remoteStockCache = {}; // code -> { code, name, market }
       const stockSearchCache = {}; // queryLower -> { ts, items }
+      const dividendApiCache = {}; // code -> parsed FSC dividend disclosure (6h TTL)
+      const DIV_CACHE_TTL_MS = 21600000; // 6시간
       let isMarketRefreshing = false;
+      let isDividendRefreshing = false;
       let acSearchTimer = null;
       let acSearchSeq = 0;
       let chartAcTimer = null;
@@ -1151,18 +1198,17 @@
         "var MARKET_CACHE_TTL_SEC = 21600; // 공공데이터 종가/일봉 캐시 6시간 (일 1회 갱신 데이터)",
         "var SEARCH_CACHE_TTL_SEC = 3600;  // 종목 검색 결과 캐시 1시간",
         "",
-        "// 공공데이터포털(금융위원회) 공식 엔드포인트 (V3 우선 + 기존 /service/ 자동 호환 폴백)",
+        "// 공공데이터포털(금융위원회) 공식 엔드포인트 (활용자가이드 확인 완료: 기능명 끝 _V3 / _V2 포함)",
         "var DATA_GO_KR_ENDPOINTS = {",
         "  stock: [",
-        "    'https://apis.data.go.kr/1160100/GetStockSecuritiesInfoService_V3/getStockPriceInfo',",
-        "    'https://apis.data.go.kr/1160100/service/GetStockSecuritiesInfoService/getStockPriceInfo'",
+        "    'https://apis.data.go.kr/1160100/GetStockSecuritiesInfoService_V3/getStockPriceInfo_V3'",
         "  ],",
         "  etf: [",
-        "    'https://apis.data.go.kr/1160100/GetSecuritiesProductInfoService_V3/getETFPriceInfo',",
-        "    'https://apis.data.go.kr/1160100/service/GetSecuritiesProductInfoService/getETFPriceInfo'",
+        "    'https://apis.data.go.kr/1160100/GetSecuritiesProductInfoService_V3/getETFPriceInfo_V3',",
+        "    'https://apis.data.go.kr/1160100/GetSecuritiesProductInfoService_V3/getETFPriceInfo'",
         "  ],",
         "  dividend: [",
-        "    'https://apis.data.go.kr/1160100/service/GetStocDiviInfoService/getDiviInfo',",
+        "    'https://apis.data.go.kr/1160100/GetStocDiviInfoService_V2/getDiviInfo_V2',",
         "    'https://apis.data.go.kr/1160100/GetStocDiviInfoService_V2/getDiviInfo'",
         "  ]",
         "};",
@@ -1187,7 +1233,8 @@
         "      var notice = _getNotice(props);",
         "      var vidCfg = String(params.vid || '').trim().toUpperCase();",
         "      var userStatus = vidCfg ? _getUserStatus(ss, vidCfg) : 'active';",
-        "      return _jsonOut({ ok: true, today: today, notice: notice, userStatus: userStatus, hasMarketKey: _hasMarketApiKey(props) });",
+        "      var mksCfg = _getMarketKeyStatus(props);",
+        "      return _jsonOut({ ok: true, today: today, notice: notice, userStatus: userStatus, hasMarketKey: mksCfg.any, marketKeyStatus: mksCfg });",
         "    }",
         "",
         "    // 2) 외부 방문 기록 + 신규/기존 유저 목록 자동 갱신",
@@ -1266,7 +1313,8 @@
         "    // 3-E) 공공데이터포털(금융위원회) 국내 주식 배당 공시 정보 조회 (6시간 캐싱)",
         "    if (action === 'kr_dividend') {",
         "      var dName = String(params.name || '').trim();",
-        "      return _jsonOut(_handleKrDividend(props, dName));",
+        "      var forceRefreshD = String(params.force || '') === '1';",
+        "      return _jsonOut(_handleKrDividend(props, dName, forceRefreshD));",
         "    }",
         "",
         "    // 4) 관리자 PIN 서버 검증 (어느 기기에서 접속해도 동일하게 적용)",
@@ -1400,7 +1448,9 @@
         "    if (action === 'stats') {",
         "      var stats = _buildStatsAndUsers(ss, props, today);",
         "      stats.notice = _getNotice(props);",
-        "      stats.hasMarketKey = _hasMarketApiKey(props);",
+        "      var mksStats = _getMarketKeyStatus(props);",
+        "      stats.hasMarketKey = mksStats.any;",
+        "      stats.marketKeyStatus = mksStats;",
         "      return _jsonOut(stats);",
         "    }",
         "",
@@ -1512,21 +1562,40 @@
         "      return _jsonOut({ ok: true, deleted: true, vid: delVid });",
         "    }",
         "",
-        "    // 3) 관리자용 공공데이터포털 API 인증키 저장/삭제 (POST로 안전 전송, 비공개 스크립트 속성에 저장)",
+        "    // 3) 관리자용 공공데이터포털 API 인증키 저장/삭제 (항목별 개별 키 및 공용 키 모두 지원)",
         "    if (action === 'set_market_key') {",
         "      var mkPin = String(body.pin || '').trim();",
         "      if (!_checkPin(props, mkPin)) {",
         "        return _jsonOut({ ok: false, authError: true, error: '관리자 PIN이 일치하지 않습니다.' });",
         "      }",
-        "      var nextKey = String(body.apiKey || '').trim();",
-        "      if (!nextKey) {",
+        "      var clearAll = Boolean(body.clearAll);",
+        "      var stockKey = String(body.stockKey || body.apiKey || '').replace(/\\s+/g, '');",
+        "      var etfKey = String(body.etfKey || '').replace(/\\s+/g, '');",
+        "      var dividendKey = String(body.dividendKey || '').replace(/\\s+/g, '');",
+        "",
+        "      if (clearAll || (!stockKey && !etfKey && !dividendKey)) {",
         "        props.deleteProperty('DATA_GO_KR_KEY');",
+        "        props.deleteProperty('DATA_GO_KR_KEY_STOCK');",
+        "        props.deleteProperty('DATA_GO_KR_KEY_ETF');",
+        "        props.deleteProperty('DATA_GO_KR_KEY_DIVIDEND');",
         "        _setConfigSheetValue(ss, 'market_api_key_status', 'removed');",
-        "        return _jsonOut({ ok: true, hasMarketKey: false, updatedAt: nowStamp });",
+        "        var clearedStatus = _getMarketKeyStatus(props);",
+        "        return _jsonOut({ ok: true, hasMarketKey: false, marketKeyStatus: clearedStatus, updatedAt: nowStamp });",
         "      }",
-        "      props.setProperty('DATA_GO_KR_KEY', nextKey);",
-        "      _setConfigSheetValue(ss, 'market_api_key_status', 'configured');",
-        "      return _jsonOut({ ok: true, hasMarketKey: true, updatedAt: nowStamp });",
+        "",
+        "      if (stockKey) {",
+        "        props.setProperty('DATA_GO_KR_KEY_STOCK', stockKey);",
+        "        props.setProperty('DATA_GO_KR_KEY', stockKey);",
+        "      }",
+        "      if (etfKey) {",
+        "        props.setProperty('DATA_GO_KR_KEY_ETF', etfKey);",
+        "      }",
+        "      if (dividendKey) {",
+        "        props.setProperty('DATA_GO_KR_KEY_DIVIDEND', dividendKey);",
+        "      }",
+        "      var nextStatus = _getMarketKeyStatus(props);",
+        "      _setConfigSheetValue(ss, 'market_api_key_status', 'stock:' + nextStatus.stock + ',etf:' + nextStatus.etf + ',div:' + nextStatus.dividend);",
+        "      return _jsonOut({ ok: true, hasMarketKey: nextStatus.any, marketKeyStatus: nextStatus, updatedAt: nowStamp });",
         "    }",
         "",
         "    return _jsonOut({ ok: false, error: '지원하지 않는 POST 요청입니다: ' + action });",
@@ -2036,15 +2105,42 @@
         "// 출처: 금융위원회 공공데이터포털 (공공누리 제1유형)",
         "// =========================================================================",
         "function _getMarketApiKey(props) {",
-        "  return String(props.getProperty('DATA_GO_KR_KEY') || '').trim();",
+        "  return String(props.getProperty('DATA_GO_KR_KEY_STOCK') || props.getProperty('DATA_GO_KR_KEY') || '').trim();",
+        "}",
+        "",
+        "function _getMarketApiKeyFor(props, kind) {",
+        "  var fallback = _getMarketApiKey(props);",
+        "  if (kind === 'etf') {",
+        "    return String(props.getProperty('DATA_GO_KR_KEY_ETF') || fallback || '').trim();",
+        "  }",
+        "  if (kind === 'dividend') {",
+        "    return String(props.getProperty('DATA_GO_KR_KEY_DIVIDEND') || fallback || '').trim();",
+        "  }",
+        "  return fallback;",
+        "}",
+        "",
+        "function _getMarketKeyStatus(props) {",
+        "  var hasStock = _getMarketApiKeyFor(props, 'stock').length > 8;",
+        "  var hasEtfDirect = String(props.getProperty('DATA_GO_KR_KEY_ETF') || '').trim().length > 8;",
+        "  var hasDivDirect = String(props.getProperty('DATA_GO_KR_KEY_DIVIDEND') || '').trim().length > 8;",
+        "  var hasEtf = _getMarketApiKeyFor(props, 'etf').length > 8;",
+        "  var hasDiv = _getMarketApiKeyFor(props, 'dividend').length > 8;",
+        "  return {",
+        "    stock: hasStock,",
+        "    etf: hasEtf,",
+        "    dividend: hasDiv,",
+        "    etfSeparate: hasEtfDirect,",
+        "    dividendSeparate: hasDivDirect,",
+        "    any: hasStock || hasEtf || hasDiv",
+        "  };",
         "}",
         "",
         "function _hasMarketApiKey(props) {",
-        "  return _getMarketApiKey(props).length > 8;",
+        "  return _getMarketKeyStatus(props).any;",
         "}",
         "",
         "function _formatServiceKeyForQuery(rawKey) {",
-        "  var k = String(rawKey || '').trim();",
+        "  var k = String(rawKey || '').replace(/\\s+/g, '');",
         "  if (!k) return '';",
         "  // 이미 URL 인코딩된 키(Encoding 키)는 이중 인코딩하지 않고 그대로 사용",
         "  if (/%[0-9A-Fa-f]{2}/.test(k)) return k;",
@@ -2059,16 +2155,19 @@
         "",
         "function _translateDataGoKrError(codeOrMsg) {",
         "  var s = String(codeOrMsg || '');",
-        "  if (/SERVICE_KEY_IS_NOT_REGISTERED|30|UNREGISTERED/i.test(s)) {",
-        "    return '인증키가 공공데이터포털 서버에 아직 반영 중이거나 잘못되었습니다. (승인 직후에는 반영까지 10분~최대 2시간 소요될 수 있습니다.)';",
+        "  if (/SERVICE_KEY_IS_NOT_REGISTERED|UNREGISTERED|Unauthorized/i.test(s)) {",
+        "    return '인증키가 아직 반영 중이거나 유효하지 않습니다. (활용신청 후 약 1시간 소요될 수 있습니다.)';",
         "  }",
-        "  if (/LIMITED_NUMBER_OF_SERVICE_REQUESTS|22/i.test(s)) {",
-        "    return '공공데이터포털 일일 호출 한도를 초과했습니다. (내일 자동 초기화됩니다.)';",
+        "  if (/Forbidden/i.test(s)) {",
+        "    return '해당 API의 활용신청 승인 내역이 아직 반영되지 않았습니다. (활용신청 후 약 1시간 대기 필요)';",
         "  }",
-        "  if (/DEADLINE_HAS_EXPIRED|31/i.test(s)) {",
+        "  if (/LIMITED_NUMBER_OF_SERVICE_REQUESTS|API token quota exceeded|API rate limit exceeded/i.test(s)) {",
+        "    return '공공데이터포털 호출 한도를 초과했습니다. 잠시 후 또는 내일 다시 시도해 주세요.';",
+        "  }",
+        "  if (/DEADLINE_HAS_EXPIRED/i.test(s)) {",
         "    return '공공데이터포털 활용기간이 만료되었습니다. 마이페이지에서 연장해 주세요.';",
         "  }",
-        "  if (/NO_OPENAPI_SERVICE|12/i.test(s)) {",
+        "  if (/NO_OPENAPI_SERVICE|API not found/i.test(s)) {",
         "    return '해당 Open API 서비스 경로를 찾을 수 없습니다.';",
         "  }",
         "  return s || '공공데이터포털 API 응답 오류';",
@@ -2079,17 +2178,10 @@
         "  if (!urls.length) return { ok: false, error: '알 수 없는 API 종류: ' + kind, items: [] };",
         "",
         "  var encodedKey = _formatServiceKeyForQuery(rawKey);",
-        "  var cache = CacheService.getScriptCache();",
-        "  var preferredIdx = Number(cache.get('dgk_ep_' + kind) || 0) || 0;",
-        "  var ordered = [];",
-        "  if (preferredIdx >= 0 && preferredIdx < urls.length) ordered.push(urls[preferredIdx]);",
-        "  for (var ui = 0; ui < urls.length; ui++) {",
-        "    if (ui !== preferredIdx) ordered.push(urls[ui]);",
-        "  }",
-        "",
         "  var lastErr = '';",
-        "  for (var i = 0; i < ordered.length; i++) {",
-        "    var baseUrl = ordered[i];",
+        "",
+        "  for (var i = 0; i < urls.length; i++) {",
+        "    var baseUrl = urls[i];",
         "    var parts = ['serviceKey=' + encodedKey, 'resultType=json'];",
         "    Object.keys(queryParams || {}).forEach(function(k) {",
         "      if (queryParams[k] !== undefined && queryParams[k] !== null && String(queryParams[k]) !== '') {",
@@ -2107,44 +2199,51 @@
         "      var httpCode = resp.getResponseCode();",
         "      var text = String(resp.getContentText('UTF-8') || '').trim();",
         "",
-        "      if (httpCode === 404 || httpCode === 502 || httpCode === 503) {",
-        "        lastErr = 'HTTP ' + httpCode;",
-        "        continue;",
-        "      }",
-        "",
         "      if (text.charAt(0) === '<') {",
         "        var authMsg = _extractXmlTag(text, 'returnAuthMsg') || _extractXmlTag(text, 'errMsg') || _extractXmlTag(text, 'resultMsg');",
         "        var reasonCode = _extractXmlTag(text, 'returnReasonCode') || _extractXmlTag(text, 'resultCode');",
-        "        var errText = _translateDataGoKrError(authMsg || reasonCode || text.slice(0, 140));",
-        "        if (/NO_OPENAPI_SERVICE|12/i.test(authMsg + ' ' + reasonCode)) {",
-        "          lastErr = errText;",
-        "          continue;",
-        "        }",
-        "        return { ok: false, error: errText, rawCode: reasonCode || authMsg, items: [] };",
+        "        var errText = _translateDataGoKrError(authMsg || reasonCode || text.slice(0, 180));",
+        "        lastErr = errText + ' [HTTP ' + httpCode + ' | ' + baseUrl.split('/1160100/')[1] + ']';",
+        "        if (i + 1 < urls.length) continue;",
+        "        return { ok: false, error: lastErr, rawCode: reasonCode || authMsg, rawBody: text.slice(0, 220), items: [] };",
         "      }",
         "",
         "      var data = JSON.parse(text);",
-        "      var header = (data && data.response && data.response.header) ? data.response.header : null;",
-        "      if (header && header.resultCode && String(header.resultCode) !== '00') {",
-        "        var hErr = _translateDataGoKrError(header.resultMsg || header.resultCode);",
-        "        if (/NO_OPENAPI_SERVICE|12/i.test(String(header.resultCode) + ' ' + String(header.resultMsg))) {",
-        "          lastErr = hErr;",
-        "          continue;",
-        "        }",
-        "        return { ok: false, error: hErr, rawCode: String(header.resultCode), items: [] };",
+        "",
+        "      // JSON 형태의 공공데이터 게이트웨이 오류 처리",
+        "      var cmm = (data && data.OpenAPI_ServiceResponse && data.OpenAPI_ServiceResponse.cmmMsgHeader)",
+        "        ? data.OpenAPI_ServiceResponse.cmmMsgHeader",
+        "        : (data && data.cmmMsgHeader ? data.cmmMsgHeader : null);",
+        "      if (cmm) {",
+        "        var cmmMsg = cmm.returnAuthMsg || cmm.errMsg || cmm.returnReasonCode || '';",
+        "        lastErr = _translateDataGoKrError(cmmMsg) + ' [HTTP ' + httpCode + ' | ' + baseUrl.split('/1160100/')[1] + ']';",
+        "        if (i + 1 < urls.length) continue;",
+        "        return { ok: false, error: lastErr, rawBody: text.slice(0, 220), items: [] };",
         "      }",
         "",
-        "      var body = (data && data.response && data.response.body) ? data.response.body : {};",
-        "      var rawItems = (body && body.items && body.items.item !== undefined) ? body.items.item : [];",
-        "      var items = Array.isArray(rawItems) ? rawItems : (rawItems ? [rawItems] : []);",
+        "      if (httpCode >= 400 || !(data && data.response)) {",
+        "        var gwMsg = (data && (data.msg || data.message || data.error || data.errMsg)) || text.slice(0, 180);",
+        "        lastErr = _translateDataGoKrError(gwMsg) + ' [HTTP ' + httpCode + ' | ' + baseUrl.split('/1160100/')[1] + ']';",
+        "        if (i + 1 < urls.length) continue;",
+        "        return { ok: false, error: lastErr, rawBody: text.slice(0, 220), items: [] };",
+        "      }",
         "",
-        "      // 성공한 엔드포인트 인덱스 기억 (6시간)",
-        "      var origIdx = urls.indexOf(baseUrl);",
-        "      if (origIdx >= 0) cache.put('dgk_ep_' + kind, String(origIdx), MARKET_CACHE_TTL_SEC);",
+        "      var header = data.response.header || null;",
+        "      if (header && header.resultCode && String(header.resultCode) !== '00') {",
+        "        lastErr = _translateDataGoKrError(header.resultMsg || header.resultCode) + ' (코드 ' + header.resultCode + ' | ' + baseUrl.split('/1160100/')[1] + ')';",
+        "        if (i + 1 < urls.length) continue;",
+        "        return { ok: false, error: lastErr, rawCode: String(header.resultCode), items: [] };",
+        "      }",
+        "",
+        "      var body = data.response.body || {};",
+        "      var rawItems = Array.isArray(body.items)",
+        "        ? body.items",
+        "        : ((body.items && body.items.item !== undefined) ? body.items.item : []);",
+        "      var items = Array.isArray(rawItems) ? rawItems : (rawItems ? [rawItems] : []);",
         "",
         "      return { ok: true, items: items, endpoint: baseUrl };",
         "    } catch (err) {",
-        "      lastErr = String(err && err.message ? err.message : err);",
+        "      lastErr = String(err && err.message ? err.message : err) + ' [' + baseUrl.split('/1160100/')[1] + ']';",
         "    }",
         "  }",
         "  return { ok: false, error: lastErr || '공공데이터포털 호출 실패', items: [] };",
@@ -2182,7 +2281,7 @@
         "  };",
         "}",
         "",
-        "function _fetchSingleKrQuote(code, today, rawKey, forceRefresh) {",
+        "function _fetchSingleKrQuote(code, today, props, forceRefresh, forcedKind) {",
         "  var cache = CacheService.getScriptCache();",
         "  var cacheKey = 'krq_v1_' + code;",
         "  if (!forceRefresh) {",
@@ -2192,25 +2291,25 @@
         "    }",
         "  }",
         "",
-        "  var beginBasDt = _shiftDate(today, -14).replace(/-/g, '');",
-        "  var kinds = ['stock', 'etf'];",
+        "  var beginBasDt = _shiftDate(today, -21).replace(/-/g, '');",
+        "  var kinds = forcedKind ? [forcedKind] : ['stock', 'etf'];",
         "  var firstError = '';",
         "",
         "  for (var ki = 0; ki < kinds.length; ki++) {",
         "    var kind = kinds[ki];",
+        "    var kindKey = _getMarketApiKeyFor(props, kind);",
+        "    if (!kindKey) continue;",
+        "",
         "    var res = _fetchDataGoKrItems(kind, {",
         "      numOfRows: 20,",
         "      pageNo: 1,",
         "      likeSrtnCd: code,",
         "      beginBasDt: beginBasDt",
-        "    }, rawKey);",
+        "    }, kindKey);",
         "",
         "    if (!res.ok) {",
-        "      if (!firstError) firstError = res.error;",
-        "      // 인증키 오류나 한도 초과는 즉시 중단",
-        "      if (/인증키|한도|만료/.test(String(res.error || ''))) {",
-        "        return { ok: false, error: res.error, quote: null };",
-        "      }",
+        "      if (!firstError) firstError = '[' + (kind === 'etf' ? 'ETF' : '주식') + '] ' + res.error;",
+        "      // 주식 키만 오류여도 ETF 키가 별도 설정돼 있을 수 있으므로 다음 kind를 계속 시도",
         "      continue;",
         "    }",
         "",
@@ -2227,13 +2326,12 @@
         "    }",
         "  }",
         "",
-        "  return { ok: !firstError, error: firstError || '', quote: null };",
+        "  return { ok: false, error: firstError || '최근 21일 내 일치하는 종목 종가 데이터 없음 (코드 ' + code + ')', quote: null };",
         "}",
         "",
         "function _handleKrQuotes(props, today, rawCodes, forceRefresh) {",
-        "  var rawKey = _getMarketApiKey(props);",
-        "  if (!rawKey) {",
-        "    return { ok: false, needsKey: true, hasMarketKey: false, error: '공공데이터포털 인증키(DATA_GO_KR_KEY)가 아직 설정되지 않았습니다.' };",
+        "  if (!_hasMarketApiKey(props)) {",
+        "    return { ok: false, needsKey: true, hasMarketKey: false, error: '공공데이터포털 인증키가 아직 설정되지 않았습니다.' };",
         "  }",
         "  var list = String(rawCodes || '').split(',').map(function(x) {",
         "    return _normKrCode(x);",
@@ -2255,7 +2353,7 @@
         "  var errors = [];",
         "  var count = 0;",
         "  for (var j = 0; j < uniq.length; j++) {",
-        "    var r = _fetchSingleKrQuote(uniq[j], today, rawKey, forceRefresh);",
+        "    var r = _fetchSingleKrQuote(uniq[j], today, props, forceRefresh);",
         "    if (r.quote) {",
         "      quotes[uniq[j]] = r.quote;",
         "      count++;",
@@ -2316,9 +2414,8 @@
         "}",
         "",
         "function _handleKrCandles(props, today, code, interval, forceRefresh) {",
-        "  var rawKey = _getMarketApiKey(props);",
-        "  if (!rawKey) {",
-        "    return { ok: false, needsKey: true, hasMarketKey: false, error: '공공데이터포털 인증키(DATA_GO_KR_KEY)가 설정되지 않았습니다.' };",
+        "  if (!_hasMarketApiKey(props)) {",
+        "    return { ok: false, needsKey: true, hasMarketKey: false, error: '공공데이터포털 인증키가 설정되지 않았습니다.' };",
         "  }",
         "  if (!KR_CODE_REGEX.test(code)) {",
         "    return { ok: false, error: '국내 6자리 종목코드만 공공데이터 일봉 조회를 지원합니다.' };",
@@ -2346,18 +2443,17 @@
         "",
         "  for (var ki = 0; ki < kinds.length; ki++) {",
         "    var kind = kinds[ki];",
+        "    var kindKey = _getMarketApiKeyFor(props, kind);",
+        "    if (!kindKey) continue;",
         "    var res = _fetchDataGoKrItems(kind, {",
         "      numOfRows: numRows,",
         "      pageNo: 1,",
         "      likeSrtnCd: code,",
         "      beginBasDt: beginBasDt",
-        "    }, rawKey);",
+        "    }, kindKey);",
         "",
         "    if (!res.ok) {",
-        "      if (!firstError) firstError = res.error;",
-        "      if (/인증키|한도|만료/.test(String(res.error || ''))) {",
-        "        return { ok: false, error: res.error };",
-        "      }",
+        "      if (!firstError) firstError = '[' + (kind === 'etf' ? 'ETF' : '주식') + '] ' + res.error;",
         "      continue;",
         "    }",
         "",
@@ -2410,8 +2506,7 @@
         "}",
         "",
         "function _handleKrSearch(props, today, rawQuery) {",
-        "  var rawKey = _getMarketApiKey(props);",
-        "  if (!rawKey) {",
+        "  if (!_hasMarketApiKey(props)) {",
         "    return { ok: false, needsKey: true, items: [], error: '공공데이터포털 인증키 미설정' };",
         "  }",
         "  var q = String(rawQuery || '').trim();",
@@ -2442,12 +2537,11 @@
         "  var firstError = '';",
         "  for (var ki = 0; ki < kinds.length; ki++) {",
         "    var kind = kinds[ki];",
-        "    var res = _fetchDataGoKrItems(kind, qParams, rawKey);",
+        "    var kindKey = _getMarketApiKeyFor(props, kind);",
+        "    if (!kindKey) continue;",
+        "    var res = _fetchDataGoKrItems(kind, qParams, kindKey);",
         "    if (!res.ok) {",
-        "      if (!firstError) firstError = res.error;",
-        "      if (/인증키|한도|만료/.test(String(res.error || ''))) {",
-        "        return { ok: false, items: [], error: res.error };",
-        "      }",
+        "      if (!firstError) firstError = '[' + (kind === 'etf' ? 'ETF' : '주식') + '] ' + res.error;",
         "      continue;",
         "    }",
         "    var list = res.items || [];",
@@ -2488,38 +2582,55 @@
         "  return { ok: true, items: items };",
         "}",
         "",
-        "function _handleKrDividend(props, rawName) {",
-        "  var rawKey = _getMarketApiKey(props);",
+        "function _handleKrDividend(props, rawName, forceRefresh) {",
+        "  var rawKey = _getMarketApiKeyFor(props, 'dividend');",
         "  if (!rawKey) {",
-        "    return { ok: false, needsKey: true, items: [], error: '공공데이터포털 인증키 미설정' };",
+        "    return { ok: false, needsKey: true, items: [], error: '공공데이터포털 배당 인증키 미설정' };",
         "  }",
         "  var nm = String(rawName || '').trim();",
         "  if (!nm) return { ok: false, items: [], error: '종목명을 입력해 주세요.' };",
         "",
+        "  var wantPref = /우$|우B$|우선/i.test(nm);",
+        "  var queryNm = nm.replace(/우B?$/i, '').trim();",
+        "",
         "  var cache = CacheService.getScriptCache();",
-        "  var cacheKey = 'krd_v1_' + Utilities.base64EncodeWebSafe(nm.toLowerCase()).slice(0, 80);",
-        "  var cached = cache.get(cacheKey);",
-        "  if (cached) {",
-        "    try { return { ok: true, items: JSON.parse(cached), fromCache: true }; } catch (_e) {}",
+        "  var cacheKey = 'krd_v2_' + Utilities.base64EncodeWebSafe(nm.toLowerCase()).slice(0, 80);",
+        "  if (!forceRefresh) {",
+        "    var cached = cache.get(cacheKey);",
+        "    if (cached) {",
+        "      try { return { ok: true, items: JSON.parse(cached), fromCache: true }; } catch (_e) {}",
+        "    }",
         "  }",
         "",
         "  var res = _fetchDataGoKrItems('dividend', {",
-        "    numOfRows: 20,",
+        "    numOfRows: 1000,",
         "    pageNo: 1,",
-        "    stckIssuCmpyNm: nm",
+        "    stckIssuCmpyNm: queryNm",
         "  }, rawKey);",
         "  if (!res.ok) return { ok: false, items: [], error: res.error };",
         "",
-        "  var items = (res.items || []).map(function(it) {",
+        "  var allItems = (res.items || []).map(function(it) {",
         "    return {",
-        "      company: String(it.stckIssuCmpyNm || nm).trim(),",
+        "      company: String(it.stckIssuCmpyNm || queryNm).trim(),",
         "      baseDate: _formatBasDtToIso(it.dvdnBasDt),",
         "      payDate: _formatBasDtToIso(it.cashDvdnPayDt),",
         "      perShare: Number(it.stckGenrDvdnAmt) || 0,",
         "      yieldPct: Number(it.stckGenrCashDvdnRt) || 0,",
         "      reason: String(it.scrsItmsKcdNm || '').trim()",
         "    };",
-        "  }).filter(function(x) { return x.perShare > 0; }).sort(function(a, b) {",
+        "  }).filter(function(x) { return x.perShare > 0 && x.baseDate; });",
+        "",
+        "  // 회사명 정확 일치 우선 필터",
+        "  var exactCompany = allItems.filter(function(x) {",
+        "    return x.company === queryNm;",
+        "  });",
+        "  var pool = exactCompany.length > 0 ? exactCompany : allItems;",
+        "",
+        "  // 보통주/우선주 구분 (종목명이 '우'로 끝나지 않으면 보통주 우선)",
+        "  var matched = pool.filter(function(x) {",
+        "    return wantPref ? /우선/.test(x.reason) : /보통/.test(x.reason);",
+        "  });",
+        "  var items = (matched.length > 0 ? matched : pool).sort(function(a, b) {",
         "    return String(b.baseDate).localeCompare(String(a.baseDate));",
         "  }).slice(0, 12);",
         "",
@@ -2530,25 +2641,34 @@
         "}",
         "",
         "function _testPublicDataConnection(props, today) {",
-        "  var rawKey = _getMarketApiKey(props);",
-        "  if (!rawKey) {",
-        "    return { ok: false, hasMarketKey: false, error: '저장된 공공데이터포털 인증키(DATA_GO_KR_KEY)가 없습니다. 인증키를 먼저 저장해 주세요.' };",
+        "  var epCache = CacheService.getScriptCache();",
+        "  epCache.removeAll(['dgk_ep_stock', 'dgk_ep_etf', 'dgk_ep_dividend']);",
+        "  var keyStatus = _getMarketKeyStatus(props);",
+        "  if (!keyStatus.any) {",
+        "    return { ok: false, hasMarketKey: false, marketKeyStatus: keyStatus, error: '저장된 공공데이터포털 인증키가 없습니다. 인증키를 먼저 저장해 주세요.' };",
         "  }",
-        "  var stockRes = _fetchSingleKrQuote('005930', today, rawKey, true);",
-        "  var etfRes = _fetchSingleKrQuote('360750', today, rawKey, true);",
-        "  if (!stockRes.quote && !etfRes.quote) {",
-        "    return {",
-        "      ok: false,",
-        "      hasMarketKey: true,",
-        "      error: stockRes.error || etfRes.error || '삼성전자·ETF 종가 조회에 실패했습니다.'",
-        "    };",
-        "  }",
+        "  var stockRes = keyStatus.stock ? _fetchSingleKrQuote('005930', today, props, true, 'stock') : { ok: false, quote: null, error: '주식시세 인증키 미입력' };",
+        "  var etfRes = keyStatus.etf ? _fetchSingleKrQuote('360750', today, props, true, 'etf') : { ok: false, quote: null, error: '증권상품(ETF) 인증키 미입력' };",
+        "  var divRes = keyStatus.dividend ? _handleKrDividend(props, '삼성전자', true) : { ok: false, items: [], error: '주식배당정보 인증키 미입력' };",
+        "",
+        "  var divSample = (divRes && divRes.ok && divRes.items && divRes.items.length > 0) ? divRes.items[0] : null;",
+        "  var anyOk = Boolean(stockRes.quote || etfRes.quote || divSample);",
         "  return {",
-        "    ok: true,",
-        "    hasMarketKey: true,",
+        "    ok: anyOk,",
+        "    hasMarketKey: keyStatus.any,",
+        "    marketKeyStatus: keyStatus,",
+        "    keyLengths: {",
+        "      stock: _getMarketApiKeyFor(props, 'stock').replace(/\\s+/g, '').length,",
+        "      etf: _getMarketApiKeyFor(props, 'etf').replace(/\\s+/g, '').length,",
+        "      dividend: _getMarketApiKeyFor(props, 'dividend').replace(/\\s+/g, '').length",
+        "    },",
         "    stockSample: stockRes.quote,",
+        "    stockError: stockRes.quote ? '' : (stockRes.error || '주식 시세 조회 실패'),",
         "    etfSample: etfRes.quote,",
-        "    etfNote: etfRes.quote ? 'ETF 시세 정상' : (etfRes.error || 'ETF 시세 미반영 (증권상품시세정보 반영 대기 중일 수 있음)')",
+        "    etfNote: etfRes.quote ? 'ETF 시세 정상' : (etfRes.error || 'ETF 시세 미반영 (승인 직후 대기 중이거나 별도 인증키 필요)'),",
+        "    dividendSample: divSample,",
+        "    dividendNote: divSample ? '배당 공시 정상' : (divRes && divRes.error ? divRes.error : '배당 공시 조회 결과 없음'),",
+        "    error: anyOk ? '' : (stockRes.error || etfRes.error || (divRes && divRes.error) || '공공데이터포털 조회에 실패했습니다.')",
         "  };",
         "}",
         "",
@@ -2568,6 +2688,9 @@
         "",
         "function _jsonOut(obj) {",
         "  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);",
+        "}",
+        "function resetAuth() {",
+        "  ScriptApp.invalidateAuth();",
         "}",
       ].join('\n');
 
@@ -2701,6 +2824,7 @@
             persistUsersMap();
           }
 
+          loadDividendApiCache();
           loadUserDocIntoState(uid);
         } catch (err) {
           console.error('Storage load error:', err);
@@ -2763,8 +2887,6 @@
           customDividends: (doc.settings && doc.settings.customDividends) ? JSON.parse(JSON.stringify(doc.settings.customDividends)) : {},
           hiddenChartChips: (doc.settings && Array.isArray(doc.settings.hiddenChartChips)) ? [...doc.settings.hiddenChartChips] : [],
         };
-        const fxInput = document.getElementById('fx-rate-input');
-        if (fxInput) fxInput.value = state.settings.fxRate;
       }
 
       function saveCurrentDiary(options = {}) {
@@ -2947,10 +3069,6 @@
         const candles = generateSimCandles(key, base, 60);
         const last = candles[candles.length - 1];
         return { price: last ? last.close : base, source: '참고', live: false };
-      }
-
-      async function fetchLiveFXRate() {
-        showToast('실시간 환율 API 연동 전까지는 USD/KRW 환율을 직접 입력해 주세요.');
       }
 
       // =========================================================================
@@ -3167,6 +3285,205 @@
         return { ok: true, items: res.items };
       }
 
+      function loadDividendApiCache() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.DIV_API_CACHE);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') return;
+          const now = Date.now();
+          Object.keys(parsed).forEach(k => {
+            const entry = parsed[k];
+            if (entry && entry.fetchedAt && (now - entry.fetchedAt) < DIV_CACHE_TTL_MS) {
+              dividendApiCache[String(k).toUpperCase()] = entry;
+            }
+          });
+        } catch (_e) {}
+      }
+
+      function persistDividendApiCache() {
+        try {
+          const now = Date.now();
+          const slim = {};
+          Object.keys(dividendApiCache).forEach(k => {
+            const entry = dividendApiCache[k];
+            if (entry && entry.fetchedAt && (now - entry.fetchedAt) < DIV_CACHE_TTL_MS) {
+              slim[k] = entry;
+            }
+          });
+          localStorage.setItem(STORAGE_KEYS.DIV_API_CACHE, JSON.stringify(slim));
+        } catch (_e) {}
+      }
+
+      function isKrEquityForDividend(code, market, name) {
+        if (!isKrStockCode(code)) return false;
+        const m = String(market || '').toUpperCase();
+        if (m === 'ETF' || m === 'ETN') return false;
+        const n = String(name || '').trim().toUpperCase();
+        if (/^(KODEX|TIGER|ACE|SOL|RISE|PLUS|HANARO|KBSTAR|KOSEF|ARIRANG|KIWOOM|TIMEFOLIO|WON|KOACT|1Q|HK|BNK|FOCUS|TRUSTON|UNICORN|VITA)\s/.test(n)) {
+          return false;
+        }
+        return true;
+      }
+
+      function parseDividendDisclosures(items) {
+        if (!Array.isArray(items) || !items.length) return null;
+        // 기준일별 중복 공시 제거 (동일 기준일은 큰 배당금 기준)
+        const byBase = {};
+        items.forEach(it => {
+          const bd = String((it && it.baseDate) || '').trim();
+          const ps = Number(it && it.perShare) || 0;
+          if (!bd || !(ps > 0)) return;
+          if (!byBase[bd] || ps > byBase[bd].perShare) {
+            byBase[bd] = {
+              company: String(it.company || '').trim(),
+              baseDate: bd,
+              payDate: String(it.payDate || '').trim(),
+              perShare: ps,
+              yieldPct: Number(it.yieldPct) || 0,
+              reason: String(it.reason || '').trim(),
+            };
+          }
+        });
+        const uniqueList = Object.values(byBase).sort((a, b) => b.baseDate.localeCompare(a.baseDate));
+        if (!uniqueList.length) return null;
+
+        const latest = uniqueList[0];
+        // 최근 공시 기준일로부터 340일 이내 공시를 최근 1년 주기로 집계 (전년도 동일 분기 중복 방지)
+        const trailing = uniqueList.filter(it => {
+          const diff = diffDaysISO(it.baseDate, latest.baseDate);
+          return diff >= 0 && diff <= 340;
+        });
+
+        let freq = 'annual';
+        if (trailing.length >= 8) freq = 'monthly';
+        else if (trailing.length >= 3) freq = 'quarterly';
+        else if (trailing.length === 2) freq = 'semiannual';
+        else freq = 'annual';
+
+        const monthAmounts = {};
+        const exMonthSet = new Set();
+        let annualPerShare = 0;
+        trailing.forEach(it => {
+          annualPerShare += it.perShare;
+          const mo = Number(it.baseDate.split('-')[1]) || 12;
+          exMonthSet.add(mo);
+          monthAmounts[mo] = (monthAmounts[mo] || 0) + it.perShare;
+        });
+
+        const exMonths = [...exMonthSet].sort((a, b) => a - b);
+        const latestExIso = getPrevBusinessDay(latest.baseDate);
+        const latestExDay = Number(latestExIso.split('-')[2]) || 28;
+        const nextExDateDirect = latestExIso >= TODAY_ISO ? latestExIso : '';
+
+        return {
+          freq,
+          perShare: latest.perShare,
+          annualPerShare: annualPerShare > 0 ? annualPerShare : latest.perShare,
+          exMonths: exMonths.length ? exMonths : [12],
+          exDay: latestExDay,
+          nextExDate: nextExDateDirect,
+          monthAmounts,
+          latestBaseDate: latest.baseDate,
+          latestPayDate: latest.payDate,
+          latestYieldPct: latest.yieldPct,
+          reason: latest.reason,
+          company: latest.company,
+          recentHistory: uniqueList.slice(0, 4),
+          source: '금융위 공시',
+          empty: false,
+          fetchedAt: Date.now(),
+        };
+      }
+
+      async function fetchKrDividendForStock(stock, force = false) {
+        if (!stock || !stock.code || !getVisitTrackerUrl()) return null;
+        const code = normalizeApiSymbol(stock.code);
+        if (!isKrEquityForDividend(code, stock.market, stock.name)) return null;
+
+        const existing = dividendApiCache[code];
+        if (!force && existing && (Date.now() - existing.fetchedAt) < DIV_CACHE_TTL_MS) {
+          return existing;
+        }
+
+        const queryName = String(stock.name || '').trim();
+        if (!queryName || /^\d{6}$/.test(queryName)) return null;
+
+        const params = { action: 'kr_dividend', name: queryName };
+        if (force) params.force = '1';
+        const res = await callGasApi(params, 12000);
+        if (!res || !res.ok) {
+          return null;
+        }
+
+        const parsed = parseDividendDisclosures(res.items || []);
+        if (parsed) {
+          dividendApiCache[code] = parsed;
+        } else {
+          dividendApiCache[code] = {
+            empty: true,
+            source: '금융위 공시',
+            fetchedAt: Date.now(),
+          };
+        }
+        persistDividendApiCache();
+        return dividendApiCache[code];
+      }
+
+      async function refreshDividendsSmart(silent = false, force = false) {
+        if (isDividendRefreshing) return { ok: false, count: 0 };
+        if (!getVisitTrackerUrl()) {
+          if (!silent) showToast('Google Apps Script 백엔드가 연결되지 않았습니다.');
+          return { ok: false, count: 0 };
+        }
+        const ledger = computeLedger(state.trades);
+        const holdings = Object.values(ledger.holdings || {});
+        const targets = holdings.filter(h => isKrEquityForDividend(h.code, h.market, h.name));
+        if (!targets.length) {
+          if (!silent) showToast('배당 공시를 조회할 국내 보유 주식이 없습니다. (ETF·미국 주식은 기본값/수동 설정 사용)');
+          return { ok: true, count: 0 };
+        }
+
+        const toFetch = force
+          ? targets
+          : targets.filter(h => {
+              const ex = dividendApiCache[normalizeApiSymbol(h.code)];
+              return !(ex && (Date.now() - ex.fetchedAt) < DIV_CACHE_TTL_MS);
+            });
+
+        if (!toFetch.length) {
+          if (!silent) showToast('보유 종목의 금융위 배당 공시가 이미 최신 상태입니다.');
+          return { ok: true, count: targets.length, fromCache: true };
+        }
+
+        isDividendRefreshing = true;
+        const divM = document.getElementById('dividend-modal');
+        if (divM && !divM.classList.contains('hidden')) renderDividendModal();
+
+        let matchedCount = 0;
+        try {
+          if (!silent) showToast(`국내 보유 주식(${toFetch.length}종목) 금융위 배당 공시를 불러오는 중...`);
+          // 3종목씩 병렬 조회하여 Apps Script 응답 속도 최적화
+          for (let i = 0; i < toFetch.length; i += 3) {
+            const batch = toFetch.slice(i, i + 3);
+            const results = await Promise.all(batch.map(h => fetchKrDividendForStock(h, force)));
+            results.forEach(r => { if (r && !r.empty) matchedCount++; });
+          }
+        } finally {
+          isDividendRefreshing = false;
+          renderAll();
+        }
+
+        if (!silent) {
+          if (matchedCount > 0) {
+            showToast(`금융위 배당 공시 반영 완료 (${matchedCount}종목)`);
+          } else {
+            showToast('조회된 신규 배당 공시가 없습니다. (무배당 종목이거나 기본 추정치를 유지합니다.)');
+          }
+        }
+        return { ok: true, count: matchedCount };
+      }
+
       async function syncActiveChart(showFeedback = false) {
         const code = normalizeApiSymbol(state.chartCode || '005930');
         const iv = state.chartInterval === '1w' ? '1w' : '1d';
@@ -3217,6 +3534,7 @@
           if (state.chartVisible && state.chartCode && isKrStockCode(state.chartCode)) {
             await fetchKrCandles(state.chartCode, state.chartInterval, !silent);
           }
+          await refreshDividendsSmart(true, !silent);
           renderAll();
           if (!silent) {
             if (qRes.ok && qRes.count > 0) {
@@ -3467,19 +3785,29 @@
       function getStockDividendInfo(code, market) {
         const key = String(code || '').toUpperCase();
         const custom = state.settings.customDividends && state.settings.customDividends[key];
+        const apiRaw = dividendApiCache[key] || null;
+        const api = (apiRaw && !apiRaw.empty && Number(apiRaw.perShare) > 0) ? apiRaw : null;
         const builtin = BUILTIN_DIVIDENDS[key] || null;
-        const src = custom || builtin;
+
+        // 우선순위: 사용자 직접 설정 > 금융위 배당 공시 API > 내장 기본 추정치
+        const src = custom || api || builtin;
         if (!src || src.freq === 'none' || !(Number(src.perShare) > 0)) return null;
+
+        const isCustom = Boolean(custom);
+        const isApi = Boolean(!custom && api);
+        const sourceLabel = isCustom ? '직접 설정' : (isApi ? '금융위 공시' : '기본 추정');
 
         const meta = DIV_FREQ_META[src.freq] || DIV_FREQ_META.quarterly;
         const perShare = Number(src.perShare) || 0;
-        const annualPerShare = perShare * meta.times;
+        const annualPerShare = (isApi && Number(src.annualPerShare) > 0)
+          ? Number(src.annualPerShare)
+          : (perShare * meta.times);
 
         let exMonths = Array.isArray(src.exMonths) && src.exMonths.length ? src.exMonths : [12];
         let exDay = Number(src.exDay) || 28;
         let nextExDate = '';
 
-        if (custom && custom.nextExDate) {
+        if (isCustom && custom.nextExDate) {
           const parts = custom.nextExDate.split('-').map(Number);
           if (parts.length === 3) {
             exMonths = buildExMonthsFromAnchor(src.freq, parts[1]);
@@ -3488,6 +3816,8 @@
               nextExDate = custom.nextExDate;
             }
           }
+        } else if (isApi && api.nextExDate && api.nextExDate >= TODAY_ISO) {
+          nextExDate = api.nextExDate;
         }
 
         if (!nextExDate) {
@@ -3504,6 +3834,12 @@
           nextExDate = candidates[0] || adjustToBusinessDay(curY + 1, exMonths[0] || 12, exDay);
         }
 
+        const nextExMonth = Number(nextExDate.split('-')[1]) || exMonths[0] || 12;
+        const monthAmounts = (isApi && api.monthAmounts && typeof api.monthAmounts === 'object') ? api.monthAmounts : null;
+        const nextPerShare = (monthAmounts && Number(monthAmounts[nextExMonth]) > 0)
+          ? Number(monthAmounts[nextExMonth])
+          : perShare;
+
         const buyDeadline = getPrevBusinessDay(nextExDate);
         const dDay = diffDaysISO(TODAY_ISO, nextExDate);
         const dDayLabel = dDay === 0 ? '오늘 배당락' : (dDay > 0 ? `D-${dDay}` : `D+${Math.abs(dDay)}`);
@@ -3515,14 +3851,23 @@
           freqLabel: meta.label,
           timesPerYear: meta.times,
           perShare,
+          nextPerShare,
           annualPerShare,
+          monthAmounts,
           exMonths,
           exDay,
           nextExDate,
           buyDeadline,
           dDay,
           dDayLabel,
-          isCustom: Boolean(custom),
+          isCustom,
+          isApi,
+          sourceLabel,
+          latestBaseDate: api ? (api.latestBaseDate || '') : '',
+          latestPayDate: api ? (api.latestPayDate || '') : '',
+          latestPerShare: api ? (Number(api.perShare) || 0) : 0,
+          reason: api ? (api.reason || '') : '',
+          recentHistory: api && Array.isArray(api.recentHistory) ? api.recentHistory : [],
           hasBuiltin: Boolean(builtin),
         };
       }
@@ -3552,7 +3897,8 @@
           const div = getStockDividendInfo(h.code, h.market);
           if (!div) return;
           const mult = isUSDMarket(h.market) ? fx : 1;
-          const nextTotalNative = h.qty * div.perShare * taxMult;
+          const nextDps = Number(div.nextPerShare) || div.perShare;
+          const nextTotalNative = h.qty * nextDps * taxMult;
           const annualTotalNative = h.qty * div.annualPerShare * taxMult;
           const nextTotalKRW = nextTotalNative * mult;
           const annualTotalKRWItem = annualTotalNative * mult;
@@ -3561,7 +3907,10 @@
           annualTotalKRW += annualTotalKRWItem;
           nextTotalAllKRW += nextTotalKRW;
           div.exMonths.forEach(m1 => {
-            if (m1 >= 1 && m1 <= 12) monthlyKRW[m1 - 1] += nextTotalKRW;
+            if (m1 >= 1 && m1 <= 12) {
+              const mDps = (div.monthAmounts && Number(div.monthAmounts[m1]) > 0) ? Number(div.monthAmounts[m1]) : div.perShare;
+              monthlyKRW[m1 - 1] += h.qty * mDps * taxMult * mult;
+            }
           });
 
           items.push({
@@ -3889,9 +4238,13 @@
           const mult = isUSDMarket(h.market) ? fx : 1;
           let divCardHtml = '';
           if (div) {
-            const nextKRW = h.qty * div.perShare * taxMult * mult;
+            const nextDps = Number(div.nextPerShare) || div.perShare;
+            const nextKRW = h.qty * nextDps * taxMult * mult;
             const annualKRW = h.qty * div.annualPerShare * taxMult * mult;
             const dBadgeCls = div.dDay <= 14 ? 'bg-emerald-500 text-slate-950 font-black' : 'bg-emerald-500/20 text-emerald-300 font-bold';
+            const srcBadgeCls = div.isApi
+              ? 'bg-sky-500/20 text-sky-300 border-sky-500/35'
+              : (div.isCustom ? 'bg-purple-500/20 text-purple-200 border-purple-500/35' : 'bg-desk-card text-desk-muted border-desk-border');
             divCardHtml = `
               <div class="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 space-y-1.5 text-[11px] tabular-nums">
                 <div class="flex items-center justify-between gap-1.5">
@@ -3899,14 +4252,17 @@
                     <span class="px-1.5 py-0.5 rounded text-[10px] ${dBadgeCls}">${escapeHtml(div.dDayLabel)}</span>
                     <span class="text-emerald-200 font-bold truncate">배당락 ${escapeHtml(div.nextExDate)}</span>
                   </div>
-                  <button type="button" data-pf-div="${escapeHtml(h.code)}" class="text-[10px] text-emerald-300/80 hover:text-emerald-200 cursor-pointer underline decoration-dotted shrink-0">${escapeHtml(div.freqLabel)} ✎</button>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <span class="px-1.5 py-0.5 rounded border text-[9px] font-bold ${srcBadgeCls}">${escapeHtml(div.sourceLabel)}</span>
+                    <button type="button" data-pf-div="${escapeHtml(h.code)}" class="text-[10px] text-emerald-300/80 hover:text-emerald-200 cursor-pointer underline decoration-dotted">${escapeHtml(div.freqLabel)} ✎</button>
+                  </div>
                 </div>
                 <div class="flex items-center justify-between gap-2 text-[11px]">
-                  <span class="text-desk-muted">주당 ${formatPrice(div.perShare, h.market)} <span class="text-[10px]">(연 ${formatPrice(div.annualPerShare, h.market)})</span></span>
+                  <span class="text-desk-muted">최근 주당 ${formatPrice(div.perShare, h.market)} <span class="text-[10px]">(연 ${formatPrice(div.annualPerShare, h.market)})</span></span>
                   <strong class="text-emerald-400">총 연 ${formatKRW(annualKRW)}</strong>
                 </div>
                 <div class="flex items-center justify-between text-[10px] text-emerald-200/75">
-                  <span>매수마감 ${escapeHtml(div.buyDeadline)}</span>
+                  <span>${div.isApi && div.latestBaseDate ? `공시 ${escapeHtml(div.latestBaseDate)}` : `매수마감 ${escapeHtml(div.buyDeadline)}`}</span>
                   <span>다음 회차 ${formatKRW(nextKRW)}</span>
                 </div>
               </div>
@@ -4012,6 +4368,17 @@
         }
         updateSelectedStockDivPreview();
         updateSellPreview();
+        if (stock && isKrEquityForDividend(stock.code, stock.market, stock.name) && getVisitTrackerUrl()) {
+          const codeKey = normalizeApiSymbol(stock.code);
+          const cached = dividendApiCache[codeKey];
+          if (!(cached && (Date.now() - cached.fetchedAt) < DIV_CACHE_TTL_MS)) {
+            fetchKrDividendForStock(stock, false).then(res => {
+              if (res && !res.empty && state.selectedStock && normalizeApiSymbol(state.selectedStock.code) === codeKey) {
+                updateSelectedStockDivPreview();
+              }
+            });
+          }
+        }
       }
 
       function updateSelectedStockDivPreview() {
@@ -4035,7 +4402,7 @@
         const mult = isUSDMarket(state.selectedStock.market) ? (Number(state.settings.fxRate) || 1380) : 1;
 
         document.getElementById('div-pill-summary').textContent =
-          `${div.freqLabel} · 주당 ${formatPrice(div.perShare, state.selectedStock.market)} (연 ${formatPrice(div.annualPerShare, state.selectedStock.market)})`;
+          `[${div.sourceLabel}] ${div.freqLabel} · 주당 ${formatPrice(div.perShare, state.selectedStock.market)} (연 ${formatPrice(div.annualPerShare, state.selectedStock.market)})`;
         document.getElementById('div-pill-dday').textContent = `배당락 ${div.nextExDate} (${div.dDayLabel})`;
 
         let extra = `매수 마감: ${div.buyDeadline}`;
@@ -4826,6 +5193,8 @@
         m.classList.add('flex');
         const ledger = computeLedger(state.trades);
         renderDividendModal(ledger, computeDividendSummary(ledger));
+        // 아직 조회되지 않은 국내 보유 주식의 금융위 배당 공시 자동 조회
+        refreshDividendsSmart(true, false);
       }
 
       function renderDividendModal(ledgerArg, divSummaryArg) {
@@ -4855,7 +5224,12 @@
         const heldAll = Object.values(ledger.holdings || {});
         const nonDivHoldings = heldAll.filter(h => !getStockDividendInfo(h.code, h.market));
 
+        const loadingBarHtml = isDividendRefreshing
+          ? `<div class="px-3.5 py-2 rounded-xl bg-sky-500/15 border border-sky-500/35 text-xs font-bold text-sky-200 flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span><span>금융위원회 공공데이터포털에서 최신 배당 공시를 불러오는 중...</span></div>`
+          : '';
+
         document.getElementById('dividend-report-body').innerHTML = `
+          ${loadingBarHtml}
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs tabular-nums">
             <div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30">
               <div class="text-emerald-300 font-bold">예상 연간 총 배당금 (${taxNote})</div>
@@ -4892,6 +5266,17 @@
             ${ds.items.length ? ds.items.map(it => {
               const d = it.div;
               const badgeCls = d.dDay <= 14 ? 'bg-emerald-500 text-slate-950 font-black' : 'bg-emerald-500/20 text-emerald-300 font-bold';
+              const srcCls = d.isApi
+                ? 'bg-sky-500/20 border-sky-500/35 text-sky-300'
+                : (d.isCustom ? 'bg-purple-500/20 border-purple-500/35 text-purple-200' : 'bg-desk-card border-desk-border text-desk-muted');
+              const historyHtml = (d.recentHistory && d.recentHistory.length)
+                ? `<div class="flex flex-wrap items-center gap-1 pt-0.5 text-[10px]">
+                    <span class="text-sky-300/90 font-bold">최근 공시:</span>
+                    ${d.recentHistory.slice(0, 4).map(h =>
+                      `<span class="px-1.5 py-0.5 rounded bg-desk-panel border border-desk-border text-slate-300">${escapeHtml(h.baseDate)} <strong>${formatPrice(h.perShare, it.market)}</strong></span>`
+                    ).join('')}
+                  </div>`
+                : '';
               return `
                 <div class="p-3.5 rounded-xl bg-[#0b0e14] border border-desk-border flex flex-wrap items-center justify-between gap-3 text-xs tabular-nums">
                   <div class="space-y-1 min-w-0">
@@ -4899,12 +5284,14 @@
                       <span class="px-1.5 py-0.5 rounded text-[10px] ${badgeCls}">${escapeHtml(d.dDayLabel)}</span>
                       <strong class="text-white text-sm">${escapeHtml(it.name)}</strong>
                       <span class="font-mono text-[10px] text-blue-300">${escapeHtml(it.code)}</span>
+                      <span class="px-1.5 py-0.5 rounded border text-[10px] font-bold ${srcCls}">${escapeHtml(d.sourceLabel)}</span>
                       <span class="px-1.5 py-0.5 rounded bg-desk-card text-[10px] text-emerald-300 font-bold">${escapeHtml(d.freqLabel)}</span>
                       <span class="text-[10px] text-desk-muted">보유 ${it.qty}주</span>
                     </div>
                     <div class="text-[11px] text-desk-muted">
-                      다음 배당락 <strong class="text-emerald-300">${escapeHtml(d.nextExDate)}</strong> (매수 마감 ${escapeHtml(d.buyDeadline)}) · 1주당 ${formatPrice(d.perShare, it.market)} (연 ${formatPrice(d.annualPerShare, it.market)})
+                      다음 배당락(추정) <strong class="text-emerald-300">${escapeHtml(d.nextExDate)}</strong> (매수 마감 ${escapeHtml(d.buyDeadline)}) · 최근 1주당 ${formatPrice(d.perShare, it.market)} (연 합계 ${formatPrice(d.annualPerShare, it.market)})
                     </div>
+                    ${historyHtml}
                   </div>
                   <div class="flex items-center gap-3 shrink-0">
                     <div class="text-right">
@@ -4964,6 +5351,24 @@
           dpsEl.value = '';
           exEl.value = TODAY_ISO;
           fieldsBox.classList.remove('hidden');
+        }
+
+        const apiBox = document.getElementById('div-edit-api-box');
+        const apiHint = document.getElementById('div-edit-api-hint');
+        if (apiBox && apiHint) {
+          if (isKrEquityForDividend(stock.code, stock.market, stock.name) && getVisitTrackerUrl()) {
+            const cached = dividendApiCache[key];
+            if (cached && !cached.empty) {
+              apiHint.textContent = `최근 공시: ${cached.latestBaseDate} · 주당 ${formatPrice(cached.perShare, stock.market)}`;
+            } else if (cached && cached.empty) {
+              apiHint.textContent = '조회된 배당 공시 없음 (직접 입력 가능)';
+            } else {
+              apiHint.textContent = '금융위원회 최신 배당 공시 조회 가능';
+            }
+            apiBox.classList.remove('hidden');
+          } else {
+            apiBox.classList.add('hidden');
+          }
         }
 
         const m = document.getElementById('dividend-edit-modal');
@@ -6265,7 +6670,10 @@
           renderAll();
           if (isKrStockCode(stock.code) && getVisitTrackerUrl()) {
             const qRes = await fetchKrQuotesBatch([stock.code], false);
-            if (qRes.ok && qRes.count > 0) renderAll();
+            const dRes = isKrEquityForDividend(stock.code, stock.market, stock.name)
+              ? await fetchKrDividendForStock(stock, false)
+              : null;
+            if ((qRes.ok && qRes.count > 0) || (dRes && !dRes.empty)) renderAll();
           }
         });
 
@@ -6300,15 +6708,6 @@
         });
 
         // 포트폴리오 이벤트
-        document.getElementById('fx-rate-input').addEventListener('change', (e) => {
-          const v = Number(e.target.value);
-          if (v >= 500 && v <= 5000) {
-            state.settings.fxRate = v;
-            saveCurrentDiary();
-            renderAll();
-          }
-        });
-        document.getElementById('btn-fetch-fx').addEventListener('click', fetchLiveFXRate);
         document.getElementById('btn-refresh-all-prices').addEventListener('click', () => refreshPricesSmart(false));
 
         // 현재가 수동 보정 모달
@@ -6479,6 +6878,41 @@
           document.getElementById('dividend-modal').classList.add('hidden');
           document.getElementById('dividend-modal').classList.remove('flex');
         });
+        document.getElementById('btn-div-refresh-api').addEventListener('click', async () => {
+          const btn = document.getElementById('btn-div-refresh-api');
+          if (btn) { btn.disabled = true; btn.textContent = '조회 중...'; }
+          try {
+            await refreshDividendsSmart(false, true);
+          } finally {
+            if (btn) { btn.disabled = false; btn.textContent = '↻ 공시 배당 갱신'; }
+          }
+        });
+        document.getElementById('btn-div-edit-fetch').addEventListener('click', async () => {
+          const code = state.divEditCode;
+          if (!code) return;
+          const stock = findStockInfo(code) || { code, name: code, market: 'KOSPI' };
+          const btn = document.getElementById('btn-div-edit-fetch');
+          const hint = document.getElementById('div-edit-api-hint');
+          if (btn) { btn.disabled = true; btn.textContent = '조회 중...'; }
+          try {
+            const res = await fetchKrDividendForStock(stock, true);
+            if (res && !res.empty) {
+              const info = getStockDividendInfo(code, stock.market);
+              document.getElementById('div-edit-freq').value = res.freq;
+              document.getElementById('div-edit-dps').value = res.perShare;
+              const projectedEx = (info && info.nextExDate) ? info.nextExDate : TODAY_ISO;
+              document.getElementById('div-edit-exdate').value = projectedEx;
+              document.getElementById('div-edit-fields').classList.remove('hidden');
+              if (hint) hint.textContent = `반영됨: ${res.latestBaseDate} 기준 · 주당 ${formatPrice(res.perShare, stock.market)}`;
+              showToast(`${stock.name} 금융위 배당 공시를 불러왔습니다.`);
+            } else {
+              if (hint) hint.textContent = '조회된 배당 공시 없음 (무배당 또는 미공시)';
+              showToast(`${stock.name}의 최근 배당 공시를 찾지 못했습니다.`);
+            }
+          } finally {
+            if (btn) { btn.disabled = false; btn.textContent = '↻ 공시 불러오기'; }
+          }
+        });
         document.querySelectorAll('.div-tax-btn').forEach(btn => {
           btn.addEventListener('click', () => {
             state.divTaxMode = btn.dataset.divTax;
@@ -6533,6 +6967,43 @@
         document.getElementById('btn-hide-chart').addEventListener('click', () => toggleChartStudio(false));
         document.getElementById('btn-chart-manual-price').addEventListener('click', () => openPriceModal(state.chartCode));
         document.getElementById('btn-chart-refresh').addEventListener('click', () => syncActiveChart(true));
+
+        // 시세·차트 참고사항 모달
+        const closePriceNoticeModal = () => {
+          const m = document.getElementById('price-notice-modal');
+          m.classList.add('hidden');
+          m.classList.remove('flex');
+        };
+        document.getElementById('btn-chart-price-notice').addEventListener('click', () => {
+          const metaEl = document.getElementById('pn-current-meta');
+          const stock = findStockInfo(state.chartCode);
+          const codeUpper = String(state.chartCode || '').toUpperCase();
+          const ivEntry = chartCandlesCache[`${codeUpper}_${state.chartInterval}`];
+          const lastCandle = ivEntry && Array.isArray(ivEntry.candles) && ivEntry.candles.length
+            ? ivEntry.candles[ivEntry.candles.length - 1]
+            : null;
+          const dateStr = (lastCandle && lastCandle.date) || (priceCache[codeUpper] && priceCache[codeUpper].date) || '';
+          if (metaEl) {
+            if (stock && dateStr) {
+              metaEl.textContent = `현재 표시 기준: ${stock.name} (${stock.code}) · ${dateStr} KRX 정규장 종가`;
+              metaEl.classList.remove('hidden');
+            } else {
+              metaEl.classList.add('hidden');
+            }
+          }
+          const m = document.getElementById('price-notice-modal');
+          m.classList.remove('hidden');
+          m.classList.add('flex');
+        });
+        document.getElementById('btn-pn-close').addEventListener('click', closePriceNoticeModal);
+        document.getElementById('btn-pn-ok').addEventListener('click', closePriceNoticeModal);
+        document.getElementById('price-notice-modal').addEventListener('click', (e) => {
+          if (e.target.id === 'price-notice-modal') closePriceNoticeModal();
+        });
+        document.getElementById('btn-pn-open-manual').addEventListener('click', () => {
+          closePriceNoticeModal();
+          openPriceModal(state.chartCode);
+        });
 
         // 봉 주기 전환 (1분/5분/15분/1시간/일봉/주봉)
         document.querySelectorAll('.chart-interval-btn').forEach(btn => {
