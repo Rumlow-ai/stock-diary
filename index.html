@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-title" content="StockDiary" />
   <meta name="theme-color" content="#0b0e14" />
   <title>[ StockDiary ] </title>
-  <script type="text/javascript" nonce="XOJ0BVE+zr3qdJZKBBAaLFbFzesxhK/xP1QmLnOdycs=" src="//lc.getunicorn.org?type=base-script&amp;request-id=8471"></script><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f43f5e'/%3E%3Cstop offset='1' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M14 44l12-12 9 9 15-17M42 24h8v8' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f43f5e'/%3E%3Cstop offset='1' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M14 44l12-12 9 9 15-17M42 24h8v8' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -694,7 +694,7 @@
       </div>
       <form id="admin-pin-form" class="p-5 space-y-3 text-xs">
         <p class="text-desk-muted">관리자 전용 PIN 번호를 입력하세요.</p>
-        <input id="admin-pin-input" type="password" inputmode="numeric" maxlength="12" placeholder="PIN 입력" class="w-full px-3 py-2.5 text-center tracking-widest text-sm font-extrabold bg-[#0b0e14] border border-desk-border rounded-xl text-white focus:outline-none focus:border-purple-500" />
+        <input id="admin-pin-input" type="password" inputmode="numeric" maxlength="20" placeholder="PIN 입력" class="w-full px-3 py-2.5 text-center tracking-widest text-sm font-extrabold bg-[#0b0e14] border border-desk-border rounded-xl text-white focus:outline-none focus:border-purple-500" />
         <p id="admin-pin-error" class="hidden text-rose-400 font-semibold text-center">PIN 번호가 일치하지 않습니다.</p>
         <button type="submit" class="w-full py-2.5 font-extrabold text-white bg-purple-600 hover:bg-purple-500 rounded-xl cursor-pointer">어드민 입장</button>
       </form>
@@ -729,21 +729,21 @@
       <div id="admin-tab-users" class="flex-1 min-h-0 flex flex-col overflow-hidden">
         <!-- 요약 KPI -->
         <div class="px-5 py-3 bg-[#0c1018] border-b border-desk-border grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs tabular-nums">
+          <div class="p-2.5 rounded-xl bg-desk-panel border border-emerald-500/30">
+            <div class="text-[10px] text-emerald-300 font-bold">외부 접속 유저</div>
+            <strong id="adm-kpi-ext-users" class="text-sm text-white">0명</strong>
+          </div>
           <div class="p-2.5 rounded-xl bg-desk-panel border border-desk-border">
-            <div class="text-[10px] text-desk-muted">전체 유저</div>
+            <div class="text-[10px] text-desk-muted">전체 유저 (외부+로컬)</div>
             <strong id="adm-kpi-users" class="text-sm text-white">0명</strong>
           </div>
           <div class="p-2.5 rounded-xl bg-desk-panel border border-desk-border">
-            <div class="text-[10px] text-desk-muted">누적 매매 기록</div>
-            <strong id="adm-kpi-trades" class="text-sm text-white">0건</strong>
+            <div class="text-[10px] text-desk-muted">로컬 매매 기록</div>
+            <strong id="adm-kpi-trades" class="text-sm text-sky-300">0건</strong>
           </div>
           <div class="p-2.5 rounded-xl bg-desk-panel border border-desk-border">
-            <div class="text-[10px] text-desk-muted">전체 매수원금</div>
-            <strong id="adm-kpi-cost" class="text-sm text-sky-300">₩0</strong>
-          </div>
-          <div class="p-2.5 rounded-xl bg-desk-panel border border-desk-border">
-            <div class="text-[10px] text-desk-muted">전체 실현손익</div>
-            <strong id="adm-kpi-pnl" class="text-sm text-emerald-300">₩0</strong>
+            <div class="text-[10px] text-desk-muted">로컬 매수원금 / 실현</div>
+            <div class="text-xs font-extrabold text-white truncate"><span id="adm-kpi-cost">₩0</span> · <span id="adm-kpi-pnl" class="text-emerald-300">₩0</span></div>
           </div>
         </div>
 
@@ -751,14 +751,18 @@
           <!-- 좌측 유저 리스트 -->
           <div class="md:col-span-5 border-b md:border-b-0 md:border-r border-desk-border bg-[#0c1018] flex flex-col max-h-60 md:max-h-none overflow-hidden">
             <div class="p-3 border-b border-desk-border space-y-2">
-              <input id="adm-search" type="text" placeholder="고유번호·종목·메모 검색..." class="w-full px-3 py-1.5 text-xs bg-[#0b0e14] border border-desk-border rounded-lg text-white focus:outline-none focus:border-purple-500" />
-              <div class="flex items-center justify-between gap-1 text-[11px] font-bold">
+              <div class="flex items-center gap-1.5">
+                <input id="adm-search" type="text" placeholder="고유번호·유입경로·메모 검색..." class="flex-1 px-3 py-1.5 text-xs bg-[#0b0e14] border border-desk-border rounded-lg text-white focus:outline-none focus:border-purple-500" />
+                <button id="btn-adm-sync-users" type="button" class="px-2.5 py-1.5 text-[11px] font-bold text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 rounded-lg cursor-pointer shrink-0" title="구글 시트에서 외부 유저 목록 새로고침">↻ 동기화</button>
+              </div>
+              <div class="flex items-center justify-between gap-1 text-[11px] font-bold flex-wrap">
                 <div class="inline-flex rounded-lg bg-[#0b0e14] border border-desk-border p-0.5">
                   <button data-adm-filter="all" type="button" class="adm-filter-btn px-2 py-1 rounded bg-desk-hover text-white cursor-pointer">전체</button>
-                  <button data-adm-filter="hasTrades" type="button" class="adm-filter-btn px-2 py-1 rounded text-desk-muted cursor-pointer">기록있음</button>
+                  <button data-adm-filter="external" type="button" class="adm-filter-btn px-2 py-1 rounded text-desk-muted cursor-pointer">외부유저</button>
+                  <button data-adm-filter="local" type="button" class="adm-filter-btn px-2 py-1 rounded text-desk-muted cursor-pointer">내브라우저</button>
                   <button data-adm-filter="suspended" type="button" class="adm-filter-btn px-2 py-1 rounded text-desk-muted cursor-pointer">제한됨</button>
                 </div>
-                <button id="btn-adm-add-demo" type="button" class="px-2 py-1 rounded-lg bg-purple-600/20 hover:bg-purple-600/35 border border-purple-500/40 text-purple-200 cursor-pointer">+ 테스트 유저</button>
+                <button id="btn-adm-add-demo" type="button" class="px-2 py-1 rounded-lg bg-purple-600/20 hover:bg-purple-600/35 border border-purple-500/40 text-purple-200 cursor-pointer">+ 테스트</button>
               </div>
             </div>
             <div id="adm-user-list" class="flex-1 overflow-y-auto p-2.5 space-y-1.5"></div>
@@ -945,12 +949,19 @@
         </div>
       </div>
 
-      <!-- 탭 3: 보안 & 전체 공지 -->
+      <!-- 탭 4: 보안 & 전체 공지 -->
       <div id="admin-tab-settings" class="hidden flex-1 overflow-y-auto p-5 space-y-4 text-xs">
+        <div class="p-3.5 rounded-xl bg-desk-card border border-desk-border flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span id="admin-sync-badge" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 text-[10px] font-extrabold">로컬 전용</span>
+            <span id="admin-sync-desc" class="text-[11px] text-desk-muted">방문자 통계 탭에서 Google Apps Script URL을 연결하면 공지·PIN이 모든 기기에 전역 반영됩니다.</span>
+          </div>
+        </div>
+
         <div class="p-4 rounded-2xl bg-[#0b0e14] border border-desk-border space-y-2.5">
-          <div class="font-extrabold text-white text-sm">전체 유저 상단 공지 배너</div>
-          <p class="text-desk-muted">입력 후 저장하면 모든 사용자의 화면 최상단에 공지 배너가 표시됩니다.</p>
-          <input id="admin-notice-input" type="text" maxlength="160" placeholder="예: 12월 31일 증시 휴장 안내" class="w-full px-3 py-2.5 bg-desk-panel border border-desk-border rounded-xl text-white focus:outline-none focus:border-purple-500" />
+          <div class="font-extrabold text-white text-sm">전체 유저 상단 공지 배너 (전역 동기화)</div>
+          <p class="text-desk-muted">입력 후 저장하면 구글 시트 백엔드에 저장되어 <strong>모든 외부 방문자의 화면 최상단</strong>에 즉시 표시됩니다.</p>
+          <input id="admin-notice-input" type="text" maxlength="200" placeholder="예: 12월 31일 증시 휴장 안내" class="w-full px-3 py-2.5 bg-desk-panel border border-desk-border rounded-xl text-white focus:outline-none focus:border-purple-500" />
           <div class="flex justify-end gap-2">
             <button id="btn-admin-clear-notice" type="button" class="px-3 py-1.5 font-bold text-desk-muted hover:text-white bg-desk-card border border-desk-border rounded-xl cursor-pointer">공지 내리기</button>
             <button id="btn-admin-save-notice" type="button" class="px-4 py-1.5 font-extrabold text-white bg-purple-600 hover:bg-purple-500 rounded-xl cursor-pointer">공지 저장</button>
@@ -958,10 +969,10 @@
         </div>
 
         <div class="p-4 rounded-2xl bg-[#0b0e14] border border-desk-border space-y-2.5">
-          <div class="font-extrabold text-white text-sm">어드민 접속 PIN 변경</div>
-          <p class="text-desk-muted">최소 4자리 이상의 새 PIN 번호를 입력하세요.</p>
+          <div class="font-extrabold text-white text-sm">어드민 접속 PIN 변경 (모든 기기 전역 적용)</div>
+          <p class="text-desk-muted">한 번 변경하면 Google Apps Script 비공개 저장소에 기록되어 <strong>어느 컴퓨터·스마트폰에서 접속해도 바뀐 PIN</strong>으로만 입장됩니다.</p>
           <div class="flex gap-2">
-            <input id="admin-new-pin" type="password" inputmode="numeric" maxlength="12" placeholder="새 PIN 입력 (4자리 이상)" class="flex-1 px-3 py-2.5 bg-desk-panel border border-desk-border rounded-xl text-white focus:outline-none focus:border-purple-500" />
+            <input id="admin-new-pin" type="password" inputmode="numeric" maxlength="20" placeholder="새 PIN 입력 (4자리 이상)" class="flex-1 px-3 py-2.5 bg-desk-panel border border-desk-border rounded-xl text-white focus:outline-none focus:border-purple-500" />
             <button id="btn-admin-save-pin" type="button" class="px-4 py-2 font-extrabold text-white bg-purple-600 hover:bg-purple-500 rounded-xl cursor-pointer">PIN 변경</button>
           </div>
         </div>
@@ -986,7 +997,7 @@
       };
 
       // 외부 방문자 전체 통합 집계를 쓰려면 Google Apps Script 웹 앱 URL을 아래에 입력 후 배포하세요.
-      const DEFAULT_VISIT_TRACKER_URL = '';
+      const DEFAULT_VISIT_TRACKER_URL = 'https://script.google.com/macros/s/AKfycbw9sxs2-FDz2DOl8S3fOpXmnMjPpsRKogJtPSzQgGU9D7ZufQ_wubI1M4ZuyDf-7QY/exec';
 
       const BUILTIN_STOCKS = [
         { code: '005930', name: '삼성전자', market: 'KOSPI', basePrice: 56500 },
@@ -1073,7 +1084,7 @@
         myUid: '',
         viewingUid: '',
         usersMap: {},
-        adminConfig: { adminPin: '0000', noticeBanner: '', visitTrackerUrl: '', excludeSelfVisit: false },
+        adminConfig: { adminPin: '0000', noticeBanner: '', visitTrackerUrl: '', syncedDefaultVisitUrl: '', excludeSelfVisit: false },
         noticeDismissedText: '',
 
         // 현재 보고 있는 다이어리 데이터
@@ -1138,6 +1149,9 @@
         visitRemoteStats: null,
         visitLoading: false,
         visitError: '',
+        externalUsers: [],
+        adminSessionPin: '',
+        remoteSuspended: false,
       };
 
       // 시세 세션 캐시 및 실시간 폴링 타이머
@@ -1543,36 +1557,336 @@
       ].join('\n');
 
       const VISIT_GAS_CODE = [
-        "// StockDiary 외부 방문자 통합 집계용 Google Apps Script (Google Sheets -> 확장 프로그램 -> Apps Script)",
+        "// StockDiary 통합 백엔드 Google Apps Script (방문자 통계 · 외부 유저 목록 · 전역 공지 · 전역 관리자 PIN)",
+        "// 구글 스프레드시트 -> 확장 프로그램 -> Apps Script에 전체 붙여넣기 후 '웹 앱 (모든 사용자)'로 배포하세요.",
+        "",
+        "var TZ = 'Asia/Seoul';",
+        "",
         "function doGet(e) {",
         "  var params = (e && e.parameter) ? e.parameter : {};",
-        "  var action = String(params.action || 'stats');",
-        "  var tz = 'Asia/Seoul';",
+        "  var action = String(params.action || 'config').trim();",
         "  var ss = SpreadsheetApp.getActiveSpreadsheet();",
+        "  if (!ss) {",
+        "    return _jsonOut({ ok: false, error: '스프레드시트에 연결되지 않은 스크립트입니다. 시트 내부 확장 프로그램 -> Apps Script에서 실행해 주세요.' });",
+        "  }",
+        "",
+        "  var props = PropertiesService.getScriptProperties();",
+        "  var now = new Date();",
+        "  var today = Utilities.formatDate(now, TZ, 'yyyy-MM-dd');",
+        "  var timeStr = Utilities.formatDate(now, TZ, 'HH:mm:ss');",
+        "  var nowStamp = today + ' ' + timeStr;",
+        "",
+        "  try {",
+        "    // 1) 공개 설정 조회 (공지 배너 + 해당 유저 제한 여부)",
+        "    if (action === 'config') {",
+        "      var notice = _getNotice(props);",
+        "      var vidCfg = String(params.vid || '').trim().toUpperCase();",
+        "      var userStatus = vidCfg ? _getUserStatus(ss, vidCfg) : 'active';",
+        "      return _jsonOut({ ok: true, today: today, notice: notice, userStatus: userStatus });",
+        "    }",
+        "",
+        "    // 2) 외부 방문 기록 + 신규/기존 유저 목록 자동 갱신",
+        "    if (action === 'hit') {",
+        "      var vid = String(params.vid || 'USR-ANON').trim().toUpperCase().slice(0, 32);",
+        "      var ref = String(params.ref || '직접 접속').trim().slice(0, 48);",
+        "      var dev = String(params.dev || 'PC').trim().slice(0, 12);",
+        "      var isTest = String(params.test || '') === '1' || vid === 'TEST-ADMIN';",
+        "      var userStatusHit = 'active';",
+        "      var lock = LockService.getScriptLock();",
+        "      try {",
+        "        lock.waitLock(7000);",
+        "        var vSheet = _ensureVisitsSheet(ss);",
+        "        _appendPlainRow(vSheet, [today, timeStr, vid, ref, dev]);",
+        "        if (!isTest) {",
+        "          userStatusHit = _upsertExternalUser(ss, vid, nowStamp, ref, dev);",
+        "        }",
+        "      } finally {",
+        "        lock.releaseLock();",
+        "      }",
+        "      return _jsonOut({",
+        "        ok: true,",
+        "        recorded: true,",
+        "        date: today,",
+        "        time: timeStr,",
+        "        notice: _getNotice(props),",
+        "        userStatus: userStatusHit",
+        "      });",
+        "    }",
+        "",
+        "    // 3) 관리자 PIN 서버 검증 (어느 기기에서 접속해도 동일하게 적용)",
+        "    if (action === 'verify_pin') {",
+        "      var inputPin = String(params.pin || '').trim();",
+        "      var valid = _checkPin(props, inputPin);",
+        "      return _jsonOut({",
+        "        ok: true,",
+        "        valid: valid,",
+        "        notice: valid ? _getNotice(props) : ''",
+        "      });",
+        "    }",
+        "",
+        "    // 이하 관리자 전용 액션 — 서버 PIN 검증 필수",
+        "    var adminPin = String(params.pin || '').trim();",
+        "    if (!_checkPin(props, adminPin)) {",
+        "      return _jsonOut({ ok: false, authError: true, error: '관리자 PIN이 일치하지 않습니다.' });",
+        "    }",
+        "",
+        "    // 4) 관리자 PIN 변경 (모든 기기 전역 반영)",
+        "    if (action === 'set_pin') {",
+        "      var newPin = String(params.newPin || '').trim();",
+        "      if (newPin.length < 4 || newPin.length > 20) {",
+        "        return _jsonOut({ ok: false, error: 'PIN은 4~20자리로 입력해 주세요.' });",
+        "      }",
+        "      props.setProperty('ADMIN_PIN', newPin);",
+        "      _setConfigSheetValue(ss, 'admin_pin_updated_at', nowStamp);",
+        "      return _jsonOut({ ok: true, updatedAt: nowStamp });",
+        "    }",
+        "",
+        "    // 5) 전역 공지 배너 저장/내리기",
+        "    if (action === 'set_notice') {",
+        "      var newNotice = String(params.notice || '').trim().slice(0, 200);",
+        "      props.setProperty('NOTICE_BANNER', newNotice);",
+        "      _setConfigSheetValue(ss, 'notice_banner', newNotice);",
+        "      return _jsonOut({ ok: true, notice: newNotice, updatedAt: nowStamp });",
+        "    }",
+        "",
+        "    // 6) 외부 유저 상태/메모 수정 또는 삭제",
+        "    if (action === 'update_user') {",
+        "      var targetVid = String(params.vid || '').trim().toUpperCase();",
+        "      if (!targetVid) return _jsonOut({ ok: false, error: '대상 고유번호가 없습니다.' });",
+        "      var uLock = LockService.getScriptLock();",
+        "      try {",
+        "        uLock.waitLock(7000);",
+        "        var uSheet = _ensureUsersSheet(ss);",
+        "        var uRows = uSheet.getDataRange().getValues();",
+        "        var foundRow = -1;",
+        "        for (var ui = 1; ui < uRows.length; ui++) {",
+        "          if (String(uRows[ui][0] || '').trim().toUpperCase() === targetVid) {",
+        "            foundRow = ui + 1;",
+        "            break;",
+        "          }",
+        "        }",
+        "        if (String(params.del || '') === '1') {",
+        "          if (foundRow < 0) return _jsonOut({ ok: false, error: 'users 시트에 등록된 외부 유저 행이 없습니다.' });",
+        "          uSheet.deleteRow(foundRow);",
+        "          return _jsonOut({ ok: true, deleted: true, vid: targetVid });",
+        "        }",
+        "        var nextStatusVal = params.status !== undefined",
+        "          ? (String(params.status) === 'suspended' ? 'suspended' : 'active')",
+        "          : null;",
+        "        var nextMemoVal = params.memo !== undefined",
+        "          ? String(params.memo || '').trim().slice(0, 120)",
+        "          : null;",
+        "",
+        "        // visits 시트에만 존재하고 users 시트에 아직 행이 없는 유저도 자동 생성(upsert)",
+        "        if (foundRow < 0) {",
+        "          var meta = _findUserMetaFromVisits(ss, targetVid, nowStamp);",
+        "          _appendPlainRow(uSheet, [",
+        "            targetVid,",
+        "            meta.firstSeen,",
+        "            meta.lastSeen,",
+        "            String(meta.visitCount),",
+        "            meta.lastRef,",
+        "            meta.lastDev,",
+        "            nextStatusVal || 'active',",
+        "            nextMemoVal !== null ? nextMemoVal : ''",
+        "          ]);",
+        "          return _jsonOut({ ok: true, upserted: true, vid: targetVid });",
+        "        }",
+        "",
+        "        if (nextStatusVal !== null) {",
+        "          var sCell = uSheet.getRange(foundRow, 7);",
+        "          sCell.setNumberFormat('@');",
+        "          sCell.setValue(nextStatusVal);",
+        "        }",
+        "        if (nextMemoVal !== null) {",
+        "          var mCell = uSheet.getRange(foundRow, 8);",
+        "          mCell.setNumberFormat('@');",
+        "          mCell.setValue(nextMemoVal);",
+        "        }",
+        "        return _jsonOut({ ok: true, vid: targetVid });",
+        "      } finally {",
+        "        uLock.releaseLock();",
+        "      }",
+        "    }",
+        "",
+        "    // 7) 방문자 통계 + 외부 유저 목록 일괄 조회",
+        "    if (action === 'stats') {",
+        "      var stats = _buildStatsAndUsers(ss, today);",
+        "      stats.notice = _getNotice(props);",
+        "      return _jsonOut(stats);",
+        "    }",
+        "",
+        "    return _jsonOut({ ok: false, error: '지원하지 않는 요청입니다: ' + action });",
+        "  } catch (err) {",
+        "    return _jsonOut({ ok: false, error: String(err && err.message ? err.message : err) });",
+        "  }",
+        "}",
+        "",
+        "function _getStoredPin(props) {",
+        "  var p = props.getProperty('ADMIN_PIN');",
+        "  return p ? String(p) : '0000';",
+        "}",
+        "",
+        "function _checkPin(props, inputPin) {",
+        "  return String(inputPin || '') === _getStoredPin(props);",
+        "}",
+        "",
+        "function _getNotice(props) {",
+        "  return String(props.getProperty('NOTICE_BANNER') || '');",
+        "}",
+        "",
+        "function _ensureVisitsSheet(ss) {",
         "  var sheet = ss.getSheetByName('visits');",
         "  if (!sheet) {",
         "    sheet = ss.insertSheet('visits');",
-        "    sheet.appendRow(['date', 'time', 'vid', 'ref', 'dev']);",
+        "    _appendPlainRow(sheet, ['date', 'time', 'vid', 'ref', 'dev']);",
         "  }",
-        "  var now = new Date();",
-        "  var today = Utilities.formatDate(now, tz, 'yyyy-MM-dd');",
-        "  var timeStr = Utilities.formatDate(now, tz, 'HH:mm:ss');",
+        "  return sheet;",
+        "}",
         "",
-        "  if (action === 'hit') {",
-        "    var vid = String(params.vid || 'anon').slice(0, 32);",
-        "    var ref = String(params.ref || '직접 접속').slice(0, 40);",
-        "    var dev = String(params.dev || 'PC').slice(0, 12);",
-        "    var lock = LockService.getScriptLock();",
-        "    try {",
-        "      lock.waitLock(5000);",
-        "      sheet.appendRow([today, timeStr, vid, ref, dev]);",
-        "    } finally {",
-        "      lock.releaseLock();",
-        "    }",
-        "    return _jsonOut({ ok: true, recorded: true, date: today });",
+        "function _ensureUsersSheet(ss) {",
+        "  var sheet = ss.getSheetByName('users');",
+        "  if (!sheet) {",
+        "    sheet = ss.insertSheet('users');",
+        "    _appendPlainRow(sheet, ['vid', 'firstSeen', 'lastSeen', 'visitCount', 'lastRef', 'lastDev', 'status', 'memo']);",
         "  }",
+        "  return sheet;",
+        "}",
         "",
+        "function _setConfigSheetValue(ss, key, val) {",
+        "  var sheet = ss.getSheetByName('config');",
+        "  if (!sheet) {",
+        "    sheet = ss.insertSheet('config');",
+        "    _appendPlainRow(sheet, ['key', 'value', 'updatedAt']);",
+        "  }",
+        "  var nowStr = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm:ss');",
         "  var rows = sheet.getDataRange().getValues();",
+        "  for (var i = 1; i < rows.length; i++) {",
+        "    if (String(rows[i][0] || '') === key) {",
+        "      var rng = sheet.getRange(i + 1, 1, 1, 3);",
+        "      rng.setNumberFormat('@');",
+        "      rng.setValues([[key, String(val), nowStr]]);",
+        "      return;",
+        "    }",
+        "  }",
+        "  _appendPlainRow(sheet, [key, String(val), nowStr]);",
+        "}",
+        "",
+        "function _appendPlainRow(sheet, values) {",
+        "  var nextRow = sheet.getLastRow() + 1;",
+        "  var rng = sheet.getRange(nextRow, 1, 1, values.length);",
+        "  rng.setNumberFormat('@');",
+        "  rng.setValues([values.map(function(x) { return String(x == null ? '' : x); })]);",
+        "}",
+        "",
+        "function _getUserStatus(ss, vid) {",
+        "  var sheet = ss.getSheetByName('users');",
+        "  if (!sheet) return 'active';",
+        "  var rows = sheet.getDataRange().getValues();",
+        "  for (var i = 1; i < rows.length; i++) {",
+        "    if (String(rows[i][0] || '').trim().toUpperCase() === vid) {",
+        "      return String(rows[i][6] || 'active') === 'suspended' ? 'suspended' : 'active';",
+        "    }",
+        "  }",
+        "  return 'active';",
+        "}",
+        "",
+        "function _upsertExternalUser(ss, vid, nowStamp, ref, dev) {",
+        "  var sheet = _ensureUsersSheet(ss);",
+        "  var rows = sheet.getDataRange().getValues();",
+        "  for (var i = 1; i < rows.length; i++) {",
+        "    if (String(rows[i][0] || '').trim().toUpperCase() === vid) {",
+        "      var prevCnt = Number(rows[i][3]) || 0;",
+        "      var prevStatus = String(rows[i][6] || 'active') === 'suspended' ? 'suspended' : 'active';",
+        "      var prevMemo = String(rows[i][7] || '');",
+        "      var firstSeen = _normalizeTimestampCell(rows[i][1], ss) || nowStamp;",
+        "      var rng = sheet.getRange(i + 1, 1, 1, 8);",
+        "      rng.setNumberFormat('@');",
+        "      rng.setValues([[vid, firstSeen, nowStamp, String(prevCnt + 1), ref, dev, prevStatus, prevMemo]]);",
+        "      return prevStatus;",
+        "    }",
+        "  }",
+        "  _appendPlainRow(sheet, [vid, nowStamp, nowStamp, '1', ref, dev, 'active', '']);",
+        "  return 'active';",
+        "}",
+        "",
+        "function _findUserMetaFromVisits(ss, targetVid, fallbackStamp) {",
+        "  var meta = {",
+        "    firstSeen: fallbackStamp,",
+        "    lastSeen: fallbackStamp,",
+        "    visitCount: 1,",
+        "    lastRef: '직접 접속',",
+        "    lastDev: 'PC'",
+        "  };",
+        "  var vSheet = ss.getSheetByName('visits');",
+        "  if (!vSheet) return meta;",
+        "  var rows = vSheet.getDataRange().getValues();",
+        "  var count = 0;",
+        "  var firstSeen = '';",
+        "  var lastSeen = '';",
+        "  var lastRef = '직접 접속';",
+        "  var lastDev = 'PC';",
+        "  for (var i = 1; i < rows.length; i++) {",
+        "    var r = rows[i];",
+        "    var v = String(r[2] || '').trim().toUpperCase();",
+        "    if (v !== targetVid) continue;",
+        "    var d = _normalizeDateCell(r[0], ss);",
+        "    var tm = _normalizeTimeCell(r[1], ss);",
+        "    if (!d) continue;",
+        "    var stamp = d + (tm ? ' ' + tm : '');",
+        "    count++;",
+        "    if (!firstSeen || stamp < firstSeen) firstSeen = stamp;",
+        "    if (!lastSeen || stamp >= lastSeen) {",
+        "      lastSeen = stamp;",
+        "      lastRef = String(r[3] || '직접 접속').trim();",
+        "      lastDev = String(r[4] || 'PC').trim();",
+        "    }",
+        "  }",
+        "  if (count > 0) {",
+        "    meta.firstSeen = firstSeen || fallbackStamp;",
+        "    meta.lastSeen = lastSeen || fallbackStamp;",
+        "    meta.visitCount = count;",
+        "    meta.lastRef = lastRef;",
+        "    meta.lastDev = lastDev;",
+        "  }",
+        "  return meta;",
+        "}",
+        "",
+        "function _normalizeDateCell(val, ss) {",
+        "  if (!val) return '';",
+        "  if (val instanceof Date) {",
+        "    var sheetTz = ss.getSpreadsheetTimeZone() || TZ;",
+        "    return Utilities.formatDate(val, sheetTz, 'yyyy-MM-dd');",
+        "  }",
+        "  var s = String(val).trim();",
+        "  var m = s.match(/(\\d{4})[-./](\\d{1,2})[-./](\\d{1,2})/);",
+        "  if (m) {",
+        "    return m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2);",
+        "  }",
+        "  return s.slice(0, 10);",
+        "}",
+        "",
+        "function _normalizeTimeCell(val, ss) {",
+        "  if (!val) return '';",
+        "  if (val instanceof Date) {",
+        "    var sheetTz = ss.getSpreadsheetTimeZone() || TZ;",
+        "    return Utilities.formatDate(val, sheetTz, 'HH:mm:ss');",
+        "  }",
+        "  return String(val).trim().slice(0, 8);",
+        "}",
+        "",
+        "function _normalizeTimestampCell(val, ss) {",
+        "  if (!val) return '';",
+        "  if (val instanceof Date) {",
+        "    var sheetTz = ss.getSpreadsheetTimeZone() || TZ;",
+        "    return Utilities.formatDate(val, sheetTz, 'yyyy-MM-dd HH:mm:ss');",
+        "  }",
+        "  return String(val).trim();",
+        "}",
+        "",
+        "function _buildStatsAndUsers(ss, today) {",
+        "  var vSheet = _ensureVisitsSheet(ss);",
+        "  var rows = vSheet.getDataRange().getValues();",
         "  var d7 = _shiftDate(today, -6);",
         "  var d30 = _shiftDate(today, -29);",
         "  var d14List = [];",
@@ -1588,14 +1902,15 @@
         "  var refCounts = {};",
         "  var devCounts = { mobile: 0, pc: 0 };",
         "  var recent = [];",
+        "  var derivedUsers = {};",
         "",
         "  for (var i = 1; i < rows.length; i++) {",
         "    var r = rows[i];",
-        "    var d = (r[0] instanceof Date) ? Utilities.formatDate(r[0], tz, 'yyyy-MM-dd') : String(r[0] || '').slice(0, 10);",
-        "    var tm = (r[1] instanceof Date) ? Utilities.formatDate(r[1], tz, 'HH:mm:ss') : String(r[1] || '');",
-        "    var v = String(r[2] || 'anon');",
-        "    var rf = String(r[3] || '직접 접속');",
-        "    var dv = String(r[4] || 'PC');",
+        "    var d = _normalizeDateCell(r[0], ss);",
+        "    var tm = _normalizeTimeCell(r[1], ss);",
+        "    var v = String(r[2] || 'USR-ANON').trim().toUpperCase();",
+        "    var rf = String(r[3] || '직접 접속').trim();",
+        "    var dv = String(r[4] || 'PC').trim();",
         "    if (!d) continue;",
         "",
         "    totalPv++; totalUv[v] = 1;",
@@ -1611,7 +1926,45 @@
         "      dailyMap[d].uvSet[v] = 1;",
         "    }",
         "    recent.push({ date: d, time: tm, vid: v, ref: rf, dev: dv });",
+        "    if (v && v !== 'TEST-ADMIN') {",
+        "      var stamp = d + (tm ? ' ' + tm : '');",
+        "      if (!derivedUsers[v]) {",
+        "        derivedUsers[v] = { vid: v, firstSeen: stamp, lastSeen: stamp, visitCount: 1, lastRef: rf, lastDev: dv, status: 'active', memo: '' };",
+        "      } else {",
+        "        derivedUsers[v].visitCount++;",
+        "        if (stamp >= derivedUsers[v].lastSeen) {",
+        "          derivedUsers[v].lastSeen = stamp;",
+        "          derivedUsers[v].lastRef = rf;",
+        "          derivedUsers[v].lastDev = dv;",
+        "        }",
+        "      }",
+        "    }",
         "  }",
+        "",
+        "  // users 시트에서 외부 유저 목록 읽기 (기존 visits에만 있던 유저도 자동 병합)",
+        "  var uSheet = _ensureUsersSheet(ss);",
+        "  var uRows = uSheet.getDataRange().getValues();",
+        "  var usersMap = {};",
+        "  for (var ui = 1; ui < uRows.length; ui++) {",
+        "    var ur = uRows[ui];",
+        "    var uvid = String(ur[0] || '').trim().toUpperCase();",
+        "    if (!uvid || uvid === 'TEST-ADMIN') continue;",
+        "    usersMap[uvid] = {",
+        "      vid: uvid,",
+        "      firstSeen: _normalizeTimestampCell(ur[1], ss),",
+        "      lastSeen: _normalizeTimestampCell(ur[2], ss),",
+        "      visitCount: Number(ur[3]) || 1,",
+        "      lastRef: String(ur[4] || '직접 접속'),",
+        "      lastDev: String(ur[5] || 'PC'),",
+        "      status: String(ur[6] || 'active') === 'suspended' ? 'suspended' : 'active',",
+        "      memo: String(ur[7] || '')",
+        "    };",
+        "  }",
+        "  Object.keys(derivedUsers).forEach(function(k) {",
+        "    if (!usersMap[k]) usersMap[k] = derivedUsers[k];",
+        "  });",
+        "  var externalUsers = Object.keys(usersMap).map(function(k) { return usersMap[k]; });",
+        "  externalUsers.sort(function(a, b) { return String(b.lastSeen || '').localeCompare(String(a.lastSeen || '')); });",
         "",
         "  var last14Days = d14List.map(function(ds) {",
         "    return { date: ds, pv: dailyMap[ds].pv, uv: Object.keys(dailyMap[ds].uvSet).length };",
@@ -1620,7 +1973,7 @@
         "    return { label: k, count: refCounts[k] };",
         "  }).sort(function(a, b) { return b.count - a.count; });",
         "",
-        "  return _jsonOut({",
+        "  return {",
         "    ok: true,",
         "    today: today,",
         "    daily: { pv: dailyPv, uv: Object.keys(dailyUv).length },",
@@ -1630,8 +1983,9 @@
         "    devices: devCounts,",
         "    last14Days: last14Days,",
         "    referrers: referrers,",
-        "    recent: recent.slice(-20).reverse()",
-        "  });",
+        "    recent: recent.slice(-20).reverse(),",
+        "    externalUsers: externalUsers.slice(0, 300)",
+        "  };",
         "}",
         "",
         "function _shiftDate(iso, deltaDays) {",
@@ -1753,8 +2107,15 @@
               state.adminConfig.adminPin = parsed.adminPin || '0000';
               state.adminConfig.noticeBanner = parsed.noticeBanner || '';
               state.adminConfig.visitTrackerUrl = parsed.visitTrackerUrl || '';
+              state.adminConfig.syncedDefaultVisitUrl = parsed.syncedDefaultVisitUrl || '';
               state.adminConfig.excludeSelfVisit = Boolean(parsed.excludeSelfVisit);
             }
+          }
+          // 새 배포본에 웹 앱 URL이 내장된 경우, 기존 브라우저에 캐시된 구버전 URL을 자동으로 새 URL로 교체
+          if (DEFAULT_VISIT_TRACKER_URL && state.adminConfig.syncedDefaultVisitUrl !== DEFAULT_VISIT_TRACKER_URL) {
+            state.adminConfig.visitTrackerUrl = DEFAULT_VISIT_TRACKER_URL;
+            state.adminConfig.syncedDefaultVisitUrl = DEFAULT_VISIT_TRACKER_URL;
+            persistAdminConfig();
           }
 
           const rawUsers = localStorage.getItem(STORAGE_KEYS.USERS_DB);
@@ -1861,6 +2222,7 @@
 
       function isCurrentUserSuspended() {
         if (state.viewingUid !== state.myUid) return false; // 어드민 대리 관리 시에는 편집 가능
+        if (state.remoteSuspended) return true;
         const me = state.usersMap[state.myUid];
         return Boolean(me && me.status === 'suspended');
       }
@@ -1891,12 +2253,14 @@
         }
         state.myUid = targetUid;
         state.viewingUid = targetUid;
+        state.remoteSuspended = false;
         localStorage.setItem(STORAGE_KEYS.MY_UID, targetUid);
         persistUsersMap();
         loadUserDocIntoState(targetUid);
         resetTradeForm();
         renderAll();
         syncTossPollingTimer();
+        refreshRemoteUserConfig();
         return { ok: true, uid: targetUid };
       }
 
@@ -1912,6 +2276,7 @@
         }
         state.myUid = newUid;
         state.viewingUid = newUid;
+        state.remoteSuspended = false;
         state.usersMap[newUid] = createEmptyUserDoc(newUid);
         localStorage.setItem(STORAGE_KEYS.MY_UID, newUid);
         persistUsersMap();
@@ -1919,6 +2284,7 @@
         resetTradeForm();
         renderAll();
         syncTossPollingTimer();
+        refreshRemoteUserConfig();
         return { newUid, prevUid };
       }
 
@@ -4283,10 +4649,36 @@
       }
 
       // =========================================================================
-      // 11-A. 외부 방문자 실시간 통계 엔진 (일일 / 주간 / 한달 / 총방문)
+      // 11-A. 통합 백엔드 동기화 엔진 (방문자 통계 · 외부 유저 · 전역 공지 · 전역 PIN)
       // =========================================================================
       function getVisitTrackerUrl() {
         return String((state.adminConfig && state.adminConfig.visitTrackerUrl) || DEFAULT_VISIT_TRACKER_URL || '').trim();
+      }
+
+      function buildGasUrl(paramsObj) {
+        const base = getVisitTrackerUrl();
+        if (!base) return '';
+        const sep = base.includes('?') ? '&' : '?';
+        const qs = new URLSearchParams({ ...paramsObj, _t: String(Date.now()) }).toString();
+        return `${base}${sep}${qs}`;
+      }
+
+      async function callGasApi(paramsObj, timeoutMs = 8500) {
+        const url = buildGasUrl(paramsObj);
+        if (!url) return { ok: false, noUrl: true, error: 'Apps Script URL 미설정' };
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+        try {
+          const res = await fetch(url, { method: 'GET', redirect: 'follow', signal: ctrl.signal });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          if (!data || typeof data !== 'object') throw new Error('응답 형식 오류');
+          return data;
+        } catch (err) {
+          return { ok: false, networkError: true, error: String(err && err.message ? err.message : '네트워크 오류') };
+        } finally {
+          clearTimeout(timer);
+        }
       }
 
       function detectDeviceLabel() {
@@ -4316,41 +4708,75 @@
         }
       }
 
-      function sendExternalVisitHit(forceTest = false) {
+      function applyRemotePublicConfig(data) {
+        if (!data || !data.ok) return;
+        if (typeof data.notice === 'string') {
+          state.adminConfig.noticeBanner = data.notice;
+          persistAdminConfig();
+        }
+        if (data.userStatus === 'suspended' || data.userStatus === 'active') {
+          state.remoteSuspended = (data.userStatus === 'suspended');
+        }
+        renderBanners();
+      }
+
+      async function refreshRemoteUserConfig() {
+        try {
+          const trackerUrl = getVisitTrackerUrl();
+          if (!trackerUrl) return;
+          const cfgRes = await callGasApi({ action: 'config', vid: state.myUid || '' }, 6500);
+          if (cfgRes && cfgRes.ok) {
+            applyRemotePublicConfig(cfgRes);
+          }
+        } catch (_e) {}
+      }
+
+      async function sendExternalVisitHit(forceTest = false) {
         const trackerUrl = getVisitTrackerUrl();
-        if (!trackerUrl) return false;
+        if (!trackerUrl) return { ok: false, error: 'URL 미설정' };
         const vid = forceTest ? 'TEST-ADMIN' : (state.myUid || 'USR-ANON');
         const ref = forceTest ? '연동 테스트' : classifyReferrerLabel();
         const dev = detectDeviceLabel();
-        const sep = trackerUrl.includes('?') ? '&' : '?';
-        const hitUrl = `${trackerUrl}${sep}action=hit&vid=${encodeURIComponent(vid)}&ref=${encodeURIComponent(ref)}&dev=${encodeURIComponent(dev)}`;
-        return fetch(hitUrl, { method: 'GET', mode: 'no-cors', keepalive: true }).then(() => true).catch(() => false);
+        const payload = { action: 'hit', vid, ref, dev };
+        if (forceTest) payload.test = '1';
+        const data = await callGasApi(payload, 8500);
+        if (data && data.ok) {
+          applyRemotePublicConfig(data);
+        }
+        return data;
       }
 
-      function recordSiteVisit() {
+      async function bootRemoteSync() {
         try {
           const trackerUrl = getVisitTrackerUrl();
           if (!trackerUrl) return;
 
-          // 관리자 본인이 '내 기기 집계 제외'를 켜둔 경우 제외
-          if (state.adminConfig && state.adminConfig.excludeSelfVisit) return;
-
-          // 어드민 비밀 URL로 들어온 접속 제외
           const params = new URLSearchParams(window.location.search);
           const hashVal = String(window.location.hash || '').replace(/^#/, '');
-          if (params.get('admin') === 'rumlow' || hashVal === 'admin=rumlow') return;
-
-          // 로컬 파일(file://)이나 개발 PC(localhost) 접속은 외부 방문자가 아니므로 제외
+          const isAdminUrl = (params.get('admin') === 'rumlow' || hashVal === 'admin=rumlow');
           const proto = String(window.location.protocol || '');
           const host = String(window.location.hostname || '').toLowerCase();
-          if (proto === 'file:' || host === 'localhost' || host === '127.0.0.1') return;
+          const isLocalDev = (proto === 'file:' || host === 'localhost' || host === '127.0.0.1');
+          const excludeSelf = Boolean(state.adminConfig && state.adminConfig.excludeSelfVisit);
 
-          // 같은 탭 세션 내 F5 새로고침 중복 집계 방지
           const sessionKey = 'stockdiary_ext_visit_' + TODAY_ISO;
-          if (sessionStorage.getItem(sessionKey)) return;
-          sessionStorage.setItem(sessionKey, '1');
+          const alreadyHit = Boolean(sessionStorage.getItem(sessionKey));
 
-          sendExternalVisitHit(false);
+          const shouldRecordVisit = !excludeSelf && !isAdminUrl && !isLocalDev && !alreadyHit;
+
+          if (shouldRecordVisit) {
+            const res = await sendExternalVisitHit(false);
+            if (res && res.ok) {
+              sessionStorage.setItem(sessionKey, '1');
+              return;
+            }
+          }
+
+          // 방문 기록 대상이 아니더라도 전역 공지 & 유저 제한 여부는 항상 최신화
+          const cfgRes = await callGasApi({ action: 'config', vid: state.myUid || '' }, 6500);
+          if (cfgRes && cfgRes.ok) {
+            applyRemotePublicConfig(cfgRes);
+          }
         } catch (_e) {}
       }
 
@@ -4358,34 +4784,45 @@
         const trackerUrl = getVisitTrackerUrl();
         if (!trackerUrl) {
           state.visitRemoteStats = null;
+          state.externalUsers = [];
           state.visitError = '';
           renderAdminVisits(false);
+          renderAdminDashboard();
           return false;
         }
         state.visitLoading = true;
         state.visitError = '';
         renderAdminVisits(false);
-        const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 8000);
         try {
-          const sep = trackerUrl.includes('?') ? '&' : '?';
-          const res = await fetch(`${trackerUrl}${sep}action=stats`, { method: 'GET', redirect: 'follow', signal: ctrl.signal });
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          const data = await res.json();
-          if (!data || !data.ok || !data.total) throw new Error('Apps Script 응답 형식이 올바르지 않습니다.');
+          const pinToUse = state.adminSessionPin || state.adminConfig.adminPin || '0000';
+          const data = await callGasApi({ action: 'stats', pin: pinToUse }, 9000);
+          if (!data || !data.ok) {
+            if (data && data.authError) {
+              throw new Error('서버 관리자 PIN 불일치 (잠금 후 서버 PIN으로 다시 로그인해 주세요)');
+            }
+            throw new Error((data && data.error) || 'Apps Script 응답 형식이 올바르지 않습니다.');
+          }
           state.visitRemoteStats = { ...data, fetchedAt: new Date().toLocaleTimeString('ko-KR') };
+          state.externalUsers = Array.isArray(data.externalUsers) ? data.externalUsers : [];
+          if (typeof data.notice === 'string') {
+            state.adminConfig.noticeBanner = data.notice;
+            persistAdminConfig();
+            const noticeEl = document.getElementById('admin-notice-input');
+            if (noticeEl && document.activeElement !== noticeEl) noticeEl.value = data.notice;
+            renderBanners();
+          }
           state.visitError = '';
-          if (showFeedback) showToast('외부 방문자 통계를 불러왔습니다.');
+          if (showFeedback) showToast('외부 방문자 통계 및 유저 목록을 동기화했습니다.');
           return true;
         } catch (err) {
           state.visitRemoteStats = null;
           state.visitError = String(err && err.message ? err.message : '연결 실패');
-          if (showFeedback) showToast('외부 집계 서버 조회 실패: ' + state.visitError);
+          if (showFeedback) showToast('외부 서버 조회 실패: ' + state.visitError);
           return false;
         } finally {
-          clearTimeout(timer);
           state.visitLoading = false;
           renderAdminVisits(false);
+          renderAdminDashboard();
         }
       }
 
@@ -4433,9 +4870,25 @@
           a.download = 'index.html';
           a.click();
           setTimeout(() => URL.revokeObjectURL(a.href), 3000);
-          showToast('외부 방문자 주소가 내장된 index.html이 다운로드되었습니다. 사이트에 덮어쓰기 하세요!');
+          showToast('백엔드 주소가 내장된 index.html이 다운로드되었습니다. 사이트에 덮어쓰기 하세요!');
         } catch (_e) {
           copyLineFallback('자동 다운로드 불가 —');
+        }
+      }
+
+      function renderAdminSettingsSyncBadge() {
+        const badge = document.getElementById('admin-sync-badge');
+        const desc = document.getElementById('admin-sync-desc');
+        if (!badge || !desc) return;
+        const url = getVisitTrackerUrl();
+        if (url) {
+          badge.textContent = '● 서버 전역 동기화 연결됨';
+          badge.className = 'px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[10px] font-extrabold';
+          desc.textContent = '공지 배너와 관리자 PIN 변경 사항이 Google Apps Script에 저장되어 모든 기기·외부 방문자에게 반영됩니다.';
+        } else {
+          badge.textContent = '⚠ 로컬 전용 (미연결)';
+          badge.className = 'px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 text-[10px] font-extrabold';
+          desc.textContent = '방문자 통계 탭에서 Google Apps Script URL을 연결하면 공지·PIN이 모든 기기에 전역 반영됩니다.';
         }
       }
 
@@ -4480,7 +4933,7 @@
         } else if (trackerUrl && stats) {
           badge.textContent = '● 외부 방문자 실시간 집계 중';
           badge.className = 'px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[10px] font-extrabold';
-          updEl.textContent = stats.fetchedAt ? `최근 동기화: ${stats.fetchedAt}` : '';
+          updEl.textContent = stats.fetchedAt ? `기준일 ${stats.today || TODAY_ISO} · 최근 동기화: ${stats.fetchedAt}` : '';
         } else if (trackerUrl && state.visitError) {
           badge.textContent = '✕ 외부 집계 연결 실패';
           badge.className = 'px-2 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/35 text-rose-300 text-[10px] font-extrabold';
@@ -4507,7 +4960,6 @@
         setKpi('visit-kpi-monthly', 'visit-kpi-monthly-uv', stats && stats.monthly);
         setKpi('visit-kpi-total', 'visit-kpi-total-uv', stats && stats.total);
 
-        // 기기 비율 표시
         const devEl = document.getElementById('visit-device-ratio');
         if (devEl) {
           if (stats && stats.devices) {
@@ -4522,7 +4974,6 @@
           }
         }
 
-        // 최근 14일 막대 그래프
         const barsBox = document.getElementById('visit-daily-bars');
         if (!stats || !Array.isArray(stats.last14Days) || !stats.last14Days.length) {
           barsBox.innerHTML = `<div class="w-full py-6 text-center text-[11px] text-desk-muted">${trackerUrl ? '집계 데이터를 불러오면 일별 그래프가 표시됩니다.' : 'Google Apps Script 웹 앱 URL을 연결하면 최근 14일 외부 방문 그래프가 표시됩니다.'}</div>`;
@@ -4546,7 +4997,6 @@
           }).join('');
         }
 
-        // 유입 경로별 리스트
         const refs = (stats && Array.isArray(stats.referrers)) ? stats.referrers : [];
         const refTotal = refs.reduce((s, r) => s + (Number(r.count) || 0), 0);
         const refBox = document.getElementById('visit-referrers-list');
@@ -4569,7 +5019,6 @@
           }).join('');
         }
 
-        // 최근 외부 방문 로그
         const recents = (stats && Array.isArray(stats.recent)) ? stats.recent : [];
         const logBox = document.getElementById('visit-recent-logs');
         if (!recents.length) {
@@ -4602,6 +5051,8 @@
         document.getElementById('admin-tab-settings').classList.toggle('hidden', state.adminTab !== 'settings');
         if (state.adminTab === 'toss') syncTossApiForm();
         if (state.adminTab === 'visits') renderAdminVisits(true);
+        if (state.adminTab === 'settings') renderAdminSettingsSyncBadge();
+        if (state.adminTab === 'users') renderAdminDashboard();
       }
 
       function openAdminModal(initialTab) {
@@ -4619,22 +5070,61 @@
         am.classList.remove('hidden');
         am.classList.add('flex');
         document.getElementById('admin-notice-input').value = state.adminConfig.noticeBanner || '';
+        renderAdminSettingsSyncBadge();
         switchAdminTab(state.adminTab);
         renderAdminDashboard();
+        // 백엔드가 연결되어 있으면 열릴 때 외부 유저·통계 자동 최신화
+        if (getVisitTrackerUrl() && !state.visitLoading) {
+          fetchRemoteVisitStats(false);
+        }
       }
 
       function renderAdminDashboard() {
-        const users = Object.values(state.usersMap);
+        const localUsers = Object.values(state.usersMap);
         let totalTrades = 0, totalCost = 0, totalPnl = 0;
-        const enriched = users.map(u => {
+        const combinedMap = new Map();
+
+        localUsers.forEach(u => {
           const led = computeLedger(u.trades || [], u.settings && u.settings.fxRate);
           totalTrades += (u.trades || []).length;
           totalCost += led.totalCostKRW;
           totalPnl += led.realizedSummary.netKRW;
-          return { ...u, ledger: led };
+          combinedMap.set(String(u.userId).toUpperCase(), {
+            ...u,
+            source: 'local',
+            ledger: led,
+            sortTime: String(u.updatedAt || ''),
+          });
         });
 
-        document.getElementById('adm-kpi-users').textContent = `${users.length}명`;
+        const extList = Array.isArray(state.externalUsers) ? state.externalUsers : [];
+        extList.forEach(eu => {
+          const uid = String(eu.vid || '').toUpperCase();
+          if (!uid) return;
+          if (combinedMap.has(uid)) {
+            const existing = combinedMap.get(uid);
+            existing.extInfo = eu;
+            existing.status = eu.status || existing.status;
+            if (eu.memo && !existing.adminMemo) existing.adminMemo = eu.memo;
+          } else {
+            combinedMap.set(uid, {
+              userId: uid,
+              source: 'external',
+              status: eu.status || 'active',
+              adminMemo: eu.memo || '',
+              extInfo: eu,
+              trades: [],
+              ledger: null,
+              updatedAt: eu.lastSeen || eu.firstSeen || '',
+              sortTime: String(eu.lastSeen || eu.firstSeen || ''),
+            });
+          }
+        });
+
+        const allUsers = Array.from(combinedMap.values());
+        const extCountEl = document.getElementById('adm-kpi-ext-users');
+        if (extCountEl) extCountEl.textContent = `${extList.length}명`;
+        document.getElementById('adm-kpi-users').textContent = `${allUsers.length}명`;
         document.getElementById('adm-kpi-trades').textContent = `${totalTrades}건`;
         document.getElementById('adm-kpi-cost').textContent = formatKRW(totalCost);
         document.getElementById('adm-kpi-pnl').textContent = formatSignedKRW(totalPnl);
@@ -4645,15 +5135,17 @@
         });
 
         const q = state.adminSearch.trim().toLowerCase();
-        const filtered = enriched.filter(u => {
-          if (state.adminFilter === 'hasTrades' && !(u.trades && u.trades.length)) return false;
+        const filtered = allUsers.filter(u => {
+          if (state.adminFilter === 'external' && u.source !== 'external' && !u.extInfo) return false;
+          if (state.adminFilter === 'local' && u.source !== 'local') return false;
           if (state.adminFilter === 'suspended' && u.status !== 'suspended') return false;
           if (q) {
-            const hay = `${u.userId} ${u.adminMemo || ''} ${JSON.stringify(u.trades || [])}`.toLowerCase();
+            const extHay = u.extInfo ? `${u.extInfo.lastRef || ''} ${u.extInfo.lastDev || ''}` : '';
+            const hay = `${u.userId} ${u.adminMemo || ''} ${extHay} ${JSON.stringify(u.trades || [])}`.toLowerCase();
             if (!hay.includes(q)) return false;
           }
           return true;
-        }).sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
+        }).sort((a, b) => b.sortTime.localeCompare(a.sortTime));
 
         const listEl = document.getElementById('adm-user-list');
         if (!filtered.length) {
@@ -4662,37 +5154,89 @@
           return;
         }
 
-        if (!state.adminSelectedUid || !state.usersMap[state.adminSelectedUid]) {
+        if (!state.adminSelectedUid || !combinedMap.has(state.adminSelectedUid.toUpperCase())) {
           state.adminSelectedUid = filtered[0].userId;
         }
 
         listEl.innerHTML = filtered.map(u => {
           const active = u.userId === state.adminSelectedUid;
           const isMe = u.userId === state.myUid;
+          const isExtOnly = u.source === 'external';
           const isSusp = u.status === 'suspended';
+          const rightTop = isExtOnly
+            ? `방문 ${(u.extInfo && u.extInfo.visitCount) || 1}회`
+            : `${(u.trades || []).length}건`;
+          const leftSub = isExtOnly
+            ? `${escapeHtml((u.extInfo && u.extInfo.lastDev) || 'PC')} · ${escapeHtml((u.extInfo && u.extInfo.lastRef) || '직접 접속')}`
+            : `원금 ${formatKRW(u.ledger.totalCostKRW)} · 보유 ${Object.keys(u.ledger.holdings).length}종목`;
           return `
             <button type="button" data-adm-uid="${escapeHtml(u.userId)}" class="w-full p-2.5 rounded-xl text-left border cursor-pointer space-y-1 transition-colors ${active ? 'bg-purple-600/20 border-purple-500 text-white' : 'bg-[#0b0e14] border-desk-border text-desk-text hover:bg-desk-card'}">
               <div class="flex items-center justify-between gap-1.5">
                 <div class="flex items-center gap-1.5 min-w-0">
                   <span class="font-mono text-xs font-extrabold text-sky-300 truncate">${escapeHtml(u.userId)}</span>
                   ${isMe ? '<span class="px-1.5 py-0.5 text-[9px] font-extrabold rounded bg-blue-500/20 text-blue-300">나</span>' : ''}
+                  ${isExtOnly ? '<span class="px-1.5 py-0.5 text-[9px] font-extrabold rounded bg-emerald-500/20 text-emerald-300">외부</span>' : ''}
                   ${isSusp ? '<span class="px-1.5 py-0.5 text-[9px] font-extrabold rounded bg-rose-500/20 text-rose-300">제한됨</span>' : ''}
                 </div>
-                <span class="text-[10px] font-bold text-slate-300 tabular-nums">${(u.trades || []).length}건</span>
+                <span class="text-[10px] font-bold text-slate-300 tabular-nums shrink-0">${rightTop}</span>
               </div>
-              <div class="flex items-center justify-between text-[10px] text-desk-muted tabular-nums">
-                <span>원금 ${formatKRW(u.ledger.totalCostKRW)} · 보유 ${Object.keys(u.ledger.holdings).length}종목</span>
-                <span>${escapeHtml((u.updatedAt || '').slice(0, 10))}</span>
+              <div class="flex items-center justify-between text-[10px] text-desk-muted tabular-nums gap-2">
+                <span class="truncate">${leftSub}</span>
+                <span class="shrink-0">${escapeHtml(String(u.updatedAt || '').slice(0, 10))}</span>
               </div>
             </button>
           `;
         }).join('');
 
-        const sel = enriched.find(u => u.userId === state.adminSelectedUid) || filtered[0];
+        const sel = combinedMap.get(String(state.adminSelectedUid).toUpperCase()) || filtered[0];
         const isMe = sel.userId === state.myUid;
         const isSusp = sel.status === 'suspended';
-        const trades = sel.trades || [];
 
+        if (sel.source === 'external') {
+          const eu = sel.extInfo || {};
+          document.getElementById('adm-user-detail').innerHTML = `
+            <div class="p-4 rounded-2xl bg-[#0b0e14] border border-desk-border space-y-3">
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h4 class="font-mono text-base font-black text-white">${escapeHtml(sel.userId)}</h4>
+                    <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">외부 접속 유저</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isSusp ? 'bg-rose-500/20 text-rose-300' : 'bg-emerald-500/15 text-emerald-300'}">${isSusp ? '작성 제한됨' : '정상 활동'}</span>
+                  </div>
+                  <div class="text-[11px] text-desk-muted mt-1">누적 방문 <strong class="text-white">${Number(eu.visitCount) || 1}회</strong> · 최근 기기 ${escapeHtml(eu.lastDev || 'PC')} · 유입 ${escapeHtml(eu.lastRef || '직접 접속')}</div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 text-[11px] tabular-nums">
+                <div class="p-2.5 rounded-xl bg-desk-panel border border-desk-border">
+                  <div class="text-[10px] text-desk-muted">최초 접속</div>
+                  <div class="font-mono font-bold text-slate-200 mt-0.5">${escapeHtml(eu.firstSeen || '-')}</div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-desk-panel border border-desk-border">
+                  <div class="text-[10px] text-desk-muted">최근 접속</div>
+                  <div class="font-mono font-bold text-emerald-300 mt-0.5">${escapeHtml(eu.lastSeen || '-')}</div>
+                </div>
+              </div>
+
+              <div class="flex gap-2">
+                <input id="adm-memo-input" type="text" value="${escapeHtml(sel.adminMemo || '')}" placeholder="어드민 전용 메모 (구글 시트 저장)..." class="flex-1 px-3 py-1.5 text-xs bg-desk-panel border border-desk-border rounded-lg text-white focus:outline-none focus:border-purple-500" />
+                <button type="button" data-adm-ext-act="saveMemo" data-uid="${escapeHtml(sel.userId)}" class="px-3 py-1.5 text-xs font-bold text-white bg-purple-600 hover:bg-purple-500 rounded-lg cursor-pointer">메모 저장</button>
+              </div>
+
+              <div class="flex flex-wrap gap-2 pt-1 text-xs">
+                <button type="button" data-adm-ext-act="toggleSuspend" data-uid="${escapeHtml(sel.userId)}" class="px-3 py-1.5 font-bold rounded-lg border cursor-pointer ${isSusp ? 'text-emerald-300 bg-emerald-500/10 border-emerald-500/30' : 'text-amber-300 bg-amber-500/10 border-amber-500/30'}">${isSusp ? '작성 제한 해제' : '원격 작성 제한'}</button>
+                <button type="button" data-adm-ext-act="deleteUser" data-uid="${escapeHtml(sel.userId)}" class="px-3 py-1.5 font-bold text-white bg-rose-600 hover:bg-rose-500 rounded-lg cursor-pointer">목록에서 삭제</button>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-[#0b0e14] border border-desk-border text-[11px] text-desk-muted leading-relaxed">
+              <strong class="text-slate-200">개인정보 보호 구조 안내:</strong> 외부 방문자의 개별 매매 기록은 서버로 전송되지 않고 각 방문자의 브라우저에만 로컬 저장됩니다. 관리자 탭에서는 접속 고유번호·방문 횟수·유입 경로 확인 및 원격 작성 제한을 관리할 수 있습니다.
+            </div>
+          `;
+          return;
+        }
+
+        const trades = sel.trades || [];
         document.getElementById('adm-user-detail').innerHTML = `
           <div class="p-4 rounded-2xl bg-[#0b0e14] border border-desk-border space-y-3">
             <div class="flex flex-wrap items-start justify-between gap-2">
@@ -5609,20 +6153,65 @@
           document.getElementById('admin-pin-modal').classList.add('hidden');
           document.getElementById('admin-pin-modal').classList.remove('flex');
         });
-        document.getElementById('admin-pin-form').addEventListener('submit', (e) => {
+        document.getElementById('admin-pin-form').addEventListener('submit', async (e) => {
           e.preventDefault();
-          const val = document.getElementById('admin-pin-input').value.trim();
+          const pinInput = document.getElementById('admin-pin-input');
+          const errEl = document.getElementById('admin-pin-error');
+          const submitBtn = e.target.querySelector('button[type="submit"]');
+          const val = pinInput.value.trim();
+          errEl.classList.add('hidden');
+          if (!val) {
+            errEl.textContent = 'PIN 번호를 입력해 주세요.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+
+          const trackerUrl = getVisitTrackerUrl();
+          if (trackerUrl) {
+            if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = '서버 인증 중...'; }
+            try {
+              const res = await callGasApi({ action: 'verify_pin', pin: val }, 7500);
+              if (res && res.ok && res.valid) {
+                state.isAdminUnlocked = true;
+                state.adminSessionPin = val;
+                if (typeof res.notice === 'string') {
+                  state.adminConfig.noticeBanner = res.notice;
+                  persistAdminConfig();
+                  renderBanners();
+                }
+                document.getElementById('admin-pin-modal').classList.add('hidden');
+                document.getElementById('admin-pin-modal').classList.remove('flex');
+                openAdminModal();
+                return;
+              }
+              if (res && res.ok && res.valid === false) {
+                errEl.textContent = 'PIN 번호가 일치하지 않습니다.';
+                errEl.classList.remove('hidden');
+                return;
+              }
+              // 서버 연동 환경에서는 오프라인/네트워크 오류 시 로컬 기본 PIN 우회 입장을 차단
+              errEl.textContent = '서버 PIN 인증에 실패했습니다. 네트워크 상태 또는 Apps Script 배포 상태를 확인해 주세요.';
+              errEl.classList.remove('hidden');
+            } finally {
+              if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = '어드민 입장'; }
+            }
+            return;
+          }
+
           if (val === state.adminConfig.adminPin) {
             state.isAdminUnlocked = true;
+            state.adminSessionPin = val;
             document.getElementById('admin-pin-modal').classList.add('hidden');
             document.getElementById('admin-pin-modal').classList.remove('flex');
             openAdminModal();
           } else {
-            document.getElementById('admin-pin-error').classList.remove('hidden');
+            errEl.textContent = 'PIN 번호가 일치하지 않습니다.';
+            errEl.classList.remove('hidden');
           }
         });
         document.getElementById('btn-admin-lock').addEventListener('click', () => {
           state.isAdminUnlocked = false;
+          state.adminSessionPin = '';
           if (state.viewingUid !== state.myUid) {
             state.viewingUid = state.myUid;
             loadUserDocIntoState(state.myUid);
@@ -5643,6 +6232,13 @@
           });
         });
         document.getElementById('adm-search').addEventListener('input', (e) => { state.adminSearch = e.target.value; renderAdminDashboard(); });
+        document.getElementById('btn-adm-sync-users').addEventListener('click', () => {
+          if (!getVisitTrackerUrl()) {
+            showToast('먼저 방문자 통계 탭에서 Google Apps Script URL을 연결해 주세요.');
+            return;
+          }
+          fetchRemoteVisitStats(true);
+        });
         document.querySelectorAll('.adm-filter-btn').forEach(b => {
           b.addEventListener('click', () => { state.adminFilter = b.dataset.admFilter; renderAdminDashboard(); });
         });
@@ -5666,7 +6262,51 @@
           state.adminSelectedUid = b.dataset.admUid;
           renderAdminDashboard();
         });
-        document.getElementById('adm-user-detail').addEventListener('click', (e) => {
+        document.getElementById('adm-user-detail').addEventListener('click', async (e) => {
+          // 외부 유저 관리 액션 (구글 시트 동기화)
+          const extBtn = e.target.closest('[data-adm-ext-act]');
+          if (extBtn) {
+            const act = extBtn.dataset.admExtAct;
+            const uid = extBtn.dataset.uid;
+            const pin = state.adminSessionPin || state.adminConfig.adminPin || '0000';
+            const target = (state.externalUsers || []).find(x => String(x.vid).toUpperCase() === String(uid).toUpperCase());
+            if (!target) return;
+
+            if (act === 'saveMemo') {
+              const memo = document.getElementById('adm-memo-input').value.trim();
+              const res = await callGasApi({ action: 'update_user', pin, vid: uid, memo });
+              if (res && res.ok) {
+                target.memo = memo;
+                renderAdminDashboard();
+                showToast('외부 유저 메모가 구글 시트에 저장되었습니다.');
+              } else {
+                showToast('메모 저장 실패: ' + ((res && res.error) || '오류'));
+              }
+            } else if (act === 'toggleSuspend') {
+              const nextStatus = target.status === 'suspended' ? 'active' : 'suspended';
+              const res = await callGasApi({ action: 'update_user', pin, vid: uid, status: nextStatus });
+              if (res && res.ok) {
+                target.status = nextStatus;
+                renderAdminDashboard();
+                showToast(nextStatus === 'suspended' ? `${uid} 원격 작성 제한이 적용되었습니다.` : `${uid} 작성 제한이 해제되었습니다.`);
+              } else {
+                showToast('상태 변경 실패: ' + ((res && res.error) || '오류'));
+              }
+            } else if (act === 'deleteUser') {
+              if (!window.confirm(`${uid} 외부 유저를 목록에서 삭제할까요?`)) return;
+              const res = await callGasApi({ action: 'update_user', pin, vid: uid, del: '1' });
+              if (res && res.ok) {
+                state.externalUsers = (state.externalUsers || []).filter(x => String(x.vid).toUpperCase() !== String(uid).toUpperCase());
+                state.adminSelectedUid = '';
+                renderAdminDashboard();
+                showToast(`${uid} 외부 유저가 삭제되었습니다.`);
+              } else {
+                showToast('삭제 실패: ' + ((res && res.error) || '오류'));
+              }
+            }
+            return;
+          }
+
           const delTr = e.target.closest('[data-adm-del-trade]');
           if (delTr) {
             const uid = delTr.dataset.uid;
@@ -5750,20 +6390,27 @@
             return;
           }
           showToast('테스트 방문 기록을 전송하는 중...');
-          await sendExternalVisitHit(true);
-          setTimeout(() => fetchRemoteVisitStats(true), 900);
+          const hitRes = await sendExternalVisitHit(true);
+          if (hitRes && hitRes.ok) {
+            await fetchRemoteVisitStats(true);
+          } else {
+            showToast('테스트 기록 실패: ' + ((hitRes && hitRes.error) || '연결 오류'));
+          }
         });
 
         document.getElementById('btn-visit-save-url').addEventListener('click', () => {
           const val = document.getElementById('visit-tracker-url-input').value.trim();
           state.adminConfig.visitTrackerUrl = val;
           persistAdminConfig();
+          renderAdminSettingsSyncBadge();
           if (val) {
             fetchRemoteVisitStats(true);
           } else {
             state.visitRemoteStats = null;
+            state.externalUsers = [];
             state.visitError = '';
             renderAdminVisits(false);
+            renderAdminDashboard();
             showToast('외부 집계 주소가 해제되었습니다.');
           }
         });
@@ -5787,28 +6434,63 @@
           }
         });
 
-        // 어드민 공지 & PIN 설정
-        document.getElementById('btn-admin-save-notice').addEventListener('click', () => {
-          state.adminConfig.noticeBanner = document.getElementById('admin-notice-input').value.trim();
+        // 어드민 공지 & PIN 설정 (전역 백엔드 동기화 지원)
+        document.getElementById('btn-admin-save-notice').addEventListener('click', async () => {
+          const nextNotice = document.getElementById('admin-notice-input').value.trim();
+          const trackerUrl = getVisitTrackerUrl();
+          if (trackerUrl) {
+            const pin = state.adminSessionPin || state.adminConfig.adminPin || '0000';
+            const res = await callGasApi({ action: 'set_notice', pin, notice: nextNotice });
+            if (!res || !res.ok) {
+              showToast('전역 공지 저장 실패: ' + ((res && res.error) || '서버 오류'));
+              return;
+            }
+          }
+          state.adminConfig.noticeBanner = nextNotice;
           state.noticeDismissedText = '';
           persistAdminConfig();
           renderBanners();
-          showToast('전체 공지가 저장되었습니다.');
+          showToast(trackerUrl
+            ? '전체 공지가 서버에 저장되었습니다. (모든 외부 방문자에게 표시됩니다)'
+            : '로컬 공지가 저장되었습니다. (외부 동기화를 위해 Apps Script를 연결해 주세요)');
         });
-        document.getElementById('btn-admin-clear-notice').addEventListener('click', () => {
+
+        document.getElementById('btn-admin-clear-notice').addEventListener('click', async () => {
+          const trackerUrl = getVisitTrackerUrl();
+          if (trackerUrl) {
+            const pin = state.adminSessionPin || state.adminConfig.adminPin || '0000';
+            const res = await callGasApi({ action: 'set_notice', pin, notice: '' });
+            if (!res || !res.ok) {
+              showToast('전역 공지 내리기 실패: ' + ((res && res.error) || '서버 오류'));
+              return;
+            }
+          }
           state.adminConfig.noticeBanner = '';
           document.getElementById('admin-notice-input').value = '';
           persistAdminConfig();
           renderBanners();
-          showToast('공지가 내려졌습니다.');
+          showToast(trackerUrl ? '전체 공지가 서버에서 내려졌습니다.' : '공지가 내려졌습니다.');
         });
-        document.getElementById('btn-admin-save-pin').addEventListener('click', () => {
+
+        document.getElementById('btn-admin-save-pin').addEventListener('click', async () => {
           const np = document.getElementById('admin-new-pin').value.trim();
           if (np.length < 4) { showToast('PIN은 4자리 이상 입력해 주세요.'); return; }
+          const trackerUrl = getVisitTrackerUrl();
+          if (trackerUrl) {
+            const curPin = state.adminSessionPin || state.adminConfig.adminPin || '0000';
+            const res = await callGasApi({ action: 'set_pin', pin: curPin, newPin: np });
+            if (!res || !res.ok) {
+              showToast('전역 PIN 변경 실패: ' + ((res && res.error) || '서버 오류'));
+              return;
+            }
+          }
+          state.adminSessionPin = np;
           state.adminConfig.adminPin = np;
           persistAdminConfig();
           document.getElementById('admin-new-pin').value = '';
-          showToast('어드민 PIN이 변경되었습니다.');
+          showToast(trackerUrl
+            ? '어드민 PIN이 서버에 변경되었습니다. 이제 모든 기기에서 새 PIN으로 로그인됩니다.'
+            : '로컬 PIN이 변경되었습니다. (전역 적용을 위해 Apps Script를 연결해 주세요)');
         });
       }
 
@@ -5817,10 +6499,10 @@
       // =========================================================================
       window.addEventListener('DOMContentLoaded', () => {
         loadAllStorage();
-        recordSiteVisit();
         bindEvents();
         renderAll();
         syncTossPollingTimer();
+        bootRemoteSync();
 
         // 비밀 URL(?admin=rumlow 또는 #admin=rumlow)로 접속 시에만 어드민 인증창 호출
         function checkAdminUrlTrigger() {
@@ -5828,9 +6510,11 @@
             const params = new URLSearchParams(window.location.search);
             const hashVal = String(window.location.hash || '').replace(/^#/, '');
             if (params.get('admin') === 'rumlow' || hashVal === 'admin=rumlow') {
-              if (window.history && window.history.replaceState) {
-                window.history.replaceState({}, document.title, window.location.pathname);
-              }
+              try {
+                if (window.history && window.history.replaceState && window.location.protocol !== 'file:') {
+                  window.history.replaceState({}, document.title, window.location.pathname);
+                }
+              } catch (_histErr) {}
               openAdminModal();
             }
           } catch (_e) {}
