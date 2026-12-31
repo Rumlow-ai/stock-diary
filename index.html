@@ -3263,15 +3263,43 @@
         return chartCandlesCache[cacheKey];
       }
 
+      const KR_SEARCH_ALIASES = {
+        'LGCNS': 'LG씨엔에스',
+        'LG CNS': 'LG씨엔에스',
+        'SKT': 'SK텔레콤',
+        'LGE': 'LG전자',
+        'POSCO': '포스코',
+        'KTG': 'KT&G',
+        'KAKAO': '카카오',
+        'HYUNDAI': '현대',
+        'SAMSUNG': '삼성',
+      };
+
+      function canSearchKrRemote(rawQuery) {
+        const raw = String(rawQuery || '').trim();
+        if (raw.length < 2) return false;
+        return /[가-힣]/.test(raw) || /^\d{2,6}$/.test(raw) || /[A-Za-z]{2,}/.test(raw);
+      }
+
+      function normalizeKrSearchQuery(rawQuery) {
+        const raw = String(rawQuery || '').trim();
+        const compact = raw.toUpperCase().replace(/\s+/g, '');
+        if (KR_SEARCH_ALIASES[raw.toUpperCase()]) return KR_SEARCH_ALIASES[raw.toUpperCase()];
+        if (KR_SEARCH_ALIASES[compact]) return KR_SEARCH_ALIASES[compact];
+        // 공공데이터포털 종목명의 영문(SK, LG, KT, KB, CJ, HD 등)은 대문자로 등록되어 있음
+        return raw.replace(/[a-z]+/g, m => m.toUpperCase());
+      }
+
       async function fetchKrStockSearch(query) {
         const raw = String(query || '').trim();
-        const ql = raw.toLowerCase();
-        if (!raw || !getVisitTrackerUrl()) return { ok: false, items: [] };
+        const apiQuery = normalizeKrSearchQuery(raw);
+        const ql = apiQuery.toLowerCase();
+        if (!apiQuery || !getVisitTrackerUrl()) return { ok: false, items: [] };
         const cached = stockSearchCache[ql];
         if (cached && Date.now() - cached.ts < 300000) {
           return { ok: true, items: cached.items };
         }
-        const res = await callGasApi({ action: 'kr_search', q: raw }, 9000);
+        const res = await callGasApi({ action: 'kr_search', q: apiQuery }, 9000);
         if (!res || !res.ok || !Array.isArray(res.items)) {
           return { ok: false, items: [], needsKey: Boolean(res && res.needsKey), error: (res && res.error) || '' };
         }
@@ -4525,8 +4553,7 @@
         if (!q) { box.classList.add('hidden'); return; }
 
         const localMatches = getSearchableLocalStocks(q, 12);
-        const isKrLike = /[가-힣]/.test(raw) || /^\d{2,6}$/.test(raw);
-        const canRemote = Boolean(getVisitTrackerUrl() && isKrLike && raw.length >= 2);
+        const canRemote = Boolean(getVisitTrackerUrl() && canSearchKrRemote(raw));
 
         if (!canRemote) {
           box.innerHTML = buildAutocompleteHtml(raw, localMatches, [], 'local');
@@ -4534,7 +4561,8 @@
           return;
         }
 
-        const cached = stockSearchCache[q];
+        const cacheKey = normalizeKrSearchQuery(raw).toLowerCase();
+        const cached = stockSearchCache[cacheKey];
         if (cached && Date.now() - cached.ts < 300000) {
           box.innerHTML = buildAutocompleteHtml(raw, localMatches, cached.items, 'live');
           box.classList.remove('hidden');
@@ -4587,12 +4615,12 @@
           box.classList.remove('hidden');
         };
 
-        const isKrLike = /[가-힣]/.test(raw) || /^\d{2,6}$/.test(raw);
-        if (!getVisitTrackerUrl() || !isKrLike || raw.length < 2) {
+        if (!getVisitTrackerUrl() || !canSearchKrRemote(raw)) {
           renderList([], false);
           return;
         }
-        const cached = stockSearchCache[q];
+        const cacheKey = normalizeKrSearchQuery(raw).toLowerCase();
+        const cached = stockSearchCache[cacheKey];
         if (cached && Date.now() - cached.ts < 300000) {
           renderList(cached.items, false);
           return;
@@ -6628,7 +6656,7 @@
             );
             if (found) {
               stock = found;
-            } else if (getVisitTrackerUrl() && (/[가-힣]/.test(rawInput) || /^\d{6}$/.test(rawInput))) {
+            } else if (getVisitTrackerUrl() && canSearchKrRemote(rawInput)) {
               const sRes = await fetchKrStockSearch(rawInput);
               if (sRes.ok && sRes.items.length) {
                 stock = sRes.items.find(x => x.name.toLowerCase() === rawInput.toLowerCase() || x.code.toLowerCase() === rawInput.toLowerCase()) || sRes.items[0];
@@ -7038,7 +7066,7 @@
           if (!raw) return;
           const q = raw.toLowerCase();
           let found = getAllKnownStocks().find(s => isOfficialStockCode(s.code) && (s.code.toLowerCase() === q || s.name.toLowerCase() === q));
-          if (!found && getVisitTrackerUrl() && (/[가-힣]/.test(raw) || /^\d{2,6}$/.test(raw))) {
+          if (!found && getVisitTrackerUrl() && canSearchKrRemote(raw)) {
             const sRes = await fetchKrStockSearch(raw);
             if (sRes.ok && sRes.items.length) {
               found = sRes.items.find(s => s.code.toLowerCase() === q || s.name.toLowerCase() === q) || sRes.items[0];
